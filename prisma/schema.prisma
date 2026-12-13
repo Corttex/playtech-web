@@ -207,3 +207,29 @@ model Order {
   createdAt           DateTime     @default(now())
   updatedAt           DateTime     @updatedAt
 }
+
+
+// ==========================================
+// 4. CLIENTES & CONFIGURAÇÕES DO SITE
+// ==========================================
+
+model Customer {
+  id           String   @id @default(uuid())
+  externalId   String?  @unique // ID do Bling / site antigo
+  name         String
+  email        String   @unique
+  document     String?  @unique // CPF / CNPJ
+  personType   String   @default("Pessoa Física")
+  phone        String?
+  passwordHash String?
+  addressJson  Json?    // { zip, street, number, complement, neighborhood, city, state }
+  wishlistJson Json?    // string[] de IDs de produtos
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SiteSetting {
+  key       String   @id
+  valueJson Json
+  updatedAt DateTime @updatedAt
+}

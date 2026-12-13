@@ -160,7 +160,7 @@ export default function PainelPage() {
 
   // TELA DO PAINEL ADMIN DESBLOQUEADO
   return (
-    <div className="min-h-screen bg-[#0A0A0E] text-zinc-100 font-sans selection:bg-amber-500 selection:text-black">
+    <div className="admin-shell min-h-screen bg-[#0A0A0E] text-zinc-100 font-sans selection:bg-amber-500 selection:text-black transition-colors duration-200">
       {/* Barra de Topo do Painel */}
       <div className="sticky top-0 z-50 bg-zinc-950/95 backdrop-blur-md border-b border-amber-500/30 px-4 py-2.5 flex items-center justify-between shadow-xl">
         <div className="flex items-center gap-3">

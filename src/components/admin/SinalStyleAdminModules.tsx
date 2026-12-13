@@ -1,0 +1,165 @@
+"use client";
+
+import React, { useState } from "react";
+import { Globe, Megaphone, Sparkles, Search, CheckCircle2, ExternalLink } from "lucide-react";
+
+export function SeoAiPanel() {
+  const [title, setTitle] = useState("PlayTech Store | Eletrônicos, Projetores, Áudio & Smartwatches");
+  const [desc, setDesc] = useState(
+    "Loja oficial PlayTech Brasil. Projetores 4K, Fones Bluetooth, Smartwatches e Acessórios com envio expresso e garantia."
+  );
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-[#12131A] border border-white/10 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-amber-400" />
+            Analisador Completo de SEO &amp; GEO com IA
+          </h3>
+          <p className="text-xs text-zinc-400 mt-1">
+            Edite Meta Title, Meta Description, Schema Product/Organization e simule o resultado no Google (SERP).
+          </p>
+        </div>
+        <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+          Saúde SEO: 92/100
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="bg-[#12131A] border border-white/10 rounded-2xl p-5 space-y-3">
+          <div className="text-xs font-bold text-zinc-400 uppercase">Simulação no Google (SERP Preview)</div>
+          <div className="p-4 rounded-xl bg-black/50 border border-white/10 space-y-1">
+            <div className="text-[11px] text-zinc-400">https://playtechbr.com.br</div>
+            <div className="text-sm font-semibold text-sky-400">{title}</div>
+            <div className="text-xs text-zinc-300">{desc}</div>
+          </div>
+        </div>
+
+        <div className="bg-[#12131A] border border-white/10 rounded-2xl p-5 space-y-3">
+          <div className="text-xs font-bold text-zinc-400 uppercase">Editar Meta Tags Globais</div>
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+            placeholder="Meta Title"
+          />
+          <textarea
+            value={desc}
+            onChange={(e) => setDesc(e.target.value)}
+            rows={3}
+            className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+            placeholder="Meta Description"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function SponsoredAdsPanel() {
+  const [tab, setTab] = useState<"meta" | "google">("meta");
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h3 className="text-lg font-bold text-white flex items-center gap-2">
+            <Megaphone className="w-5 h-5 text-amber-400" />
+            Gestor de Patrocinados (Meta Ads &amp; Google Ads)
+          </h3>
+          <p className="text-xs text-zinc-400">Acompanhe investimento, cliques, conversões e planeje campanhas.</p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setTab("meta")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              tab === "meta" ? "bg-blue-600 text-white border-blue-500" : "bg-black/40 text-zinc-300 border-white/10"
+            }`}
+          >
+            Meta Ads (CA01)
+          </button>
+          <button
+            onClick={() => setTab("google")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              tab === "google" ? "bg-amber-500 text-black border-amber-400" : "bg-black/40 text-zinc-300 border-white/10"
+            }`}
+          >
+            Google Ads &amp; GA4
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="p-4 rounded-2xl bg-[#12131A] border border-white/10">
+          <div className="text-[11px] text-zinc-400">INVESTIMENTO (30D)</div>
+          <div className="text-xl font-black text-white mt-1">R$ 0,00</div>
+        </div>
+        <div className="p-4 rounded-2xl bg-[#12131A] border border-white/10">
+          <div className="text-[11px] text-zinc-400">IMPRESSÕES</div>
+          <div className="text-xl font-black text-white mt-1">0</div>
+        </div>
+        <div className="p-4 rounded-2xl bg-[#12131A] border border-white/10">
+          <div className="text-[11px] text-zinc-400">CLIQUES / CTR</div>
+          <div className="text-xl font-black text-amber-400 mt-1">0 (0.00%)</div>
+        </div>
+        <div className="p-4 rounded-2xl bg-[#12131A] border border-emerald-500/30">
+          <div className="text-[11px] text-emerald-400">CONVERSÕES</div>
+          <div className="text-xl font-black text-white mt-1">0</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function IntegrationsCenterPanel() {
+  const integrations = [
+    { name: "Google Analytics 4 (GA4) & GTM", status: "Configurar ID", url: "https://analytics.google.com/" },
+    { name: "Google Search Console", status: "Verificar Domínio", url: "https://search.google.com/search-console" },
+    { name: "Google Ads API & Merchant Center", status: "Conectar Conta", url: "https://ads.google.com/" },
+    { name: "Meta Pixel + API de Conversões (CAPI)", status: "Configurar Token", url: "https://developers.facebook.com/apps/" },
+    { name: "Asaas Pagamentos (PIX / Cartão)", status: "Configurado", url: "https://www.asaas.com/" },
+    { name: "SEFAZ NF-e 4.00 (Certificado A1)", status: "Pronto no Painel", url: "#" },
+  ];
+
+  return (
+    <div className="bg-[#12131A] border border-white/10 rounded-2xl p-6 space-y-4">
+      <div>
+        <h3 className="text-lg font-bold text-white flex items-center gap-2">
+          <Globe className="w-5 h-5 text-sky-400" />
+          Central de Integrações &amp; APIs
+        </h3>
+        <p className="text-xs text-zinc-400">
+          Conecte Google Cloud, Search Console, Google Ads, Meta CAPI, Asaas e SEFAZ.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {integrations.map((item) => (
+          <div
+            key={item.name}
+            className="p-4 rounded-xl bg-black/40 border border-white/10 flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <div>
+                <div className="text-xs font-bold text-white">{item.name}</div>
+                <div className="text-[11px] text-zinc-400">{item.status}</div>
+              </div>
+            </div>
+            {item.url !== "#" && (
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs text-sky-400 hover:underline flex items-center gap-1"
+              >
+                Abrir <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

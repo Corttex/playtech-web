@@ -86,75 +86,84 @@ export default function PluginsWordpressManager() {
   return (
     <div className="bg-[#12131A] border border-white/10 rounded-2xl p-6 space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-black text-white flex items-center gap-2">
-              <Layers className="w-5 h-5 text-amber-400" />
-              Auditoria de Plugins do WordPress &bull; PlayTech Brasil
-            </h2>
-            <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold">
-              Todos os Prints Mapeados
-            </span>
+      <div className="space-y-4 border-b border-white/10 pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <Layers className="w-4 h-4 text-amber-400 shrink-0" />
+                Auditoria de Plugins &bull; Solução Nativa
+              </h2>
+              <span className="text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold whitespace-nowrap">
+                100% Nativo
+              </span>
+            </div>
+            <p className="text-[11px] text-zinc-400 mt-1">
+              Substituímos plugins pesados do WordPress (Woodmart, cache e segurança) por módulos nativos de alta velocidade.
+            </p>
           </div>
-          <p className="text-xs text-zinc-400 mt-1">
-            Eliminamos os 12 plugins de lentidão e o tema pesado Woodmart, trazendo WPNotif, Watermark e Mercado Pago de forma nativa.
-          </p>
         </div>
 
-        {/* Sub-navegação interna */}
-        <div className="flex items-center gap-1.5 bg-zinc-900 p-1 rounded-xl border border-white/10 text-xs font-bold overflow-x-auto scrollbar-none">
+        {/* Sub-navegação em Grid de Botões Quadrados (Sem Scroll Lateral) */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] font-bold">
           <button
             onClick={() => setActiveSubTab("AUDIT")}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition ${
+            className={`p-3 rounded-xl border text-left flex flex-col gap-1.5 transition ${
               activeSubTab === "AUDIT"
-                ? "bg-amber-500 text-black font-black"
-                : "text-zinc-400 hover:text-white"
+                ? "bg-amber-500 text-black border-amber-400 font-black shadow-sm"
+                : "bg-zinc-900 text-zinc-400 border-white/10 hover:text-white hover:border-white/25"
             }`}
           >
-            1. Diagnóstico Geral
+            <Layers className="w-4 h-4 shrink-0" />
+            <span className="leading-tight">Diagnóstico Geral</span>
           </button>
+
           <button
             onClick={() => setActiveSubTab("WHATSAPP_NOTIF")}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition flex items-center gap-1.5 ${
+            className={`p-3 rounded-xl border text-left flex flex-col gap-1.5 transition ${
               activeSubTab === "WHATSAPP_NOTIF"
-                ? "bg-amber-500 text-black font-black"
-                : "text-zinc-400 hover:text-white"
+                ? "bg-amber-500 text-black border-amber-400 font-black shadow-sm"
+                : "bg-zinc-900 text-zinc-400 border-white/10 hover:text-white hover:border-white/25"
             }`}
           >
-            <BellRing className="w-3.5 h-3.5" />
-            2. WhatsApp Automático (WPNotif)
+            <BellRing className="w-4 h-4 shrink-0" />
+            <span className="leading-tight">WhatsApp Automático</span>
           </button>
+
           <button
             onClick={() => setActiveSubTab("WATERMARK")}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition flex items-center gap-1.5 ${
+            className={`p-3 rounded-xl border text-left flex flex-col gap-1.5 transition ${
               activeSubTab === "WATERMARK"
-                ? "bg-amber-500 text-black font-black"
-                : "text-zinc-400 hover:text-white"
+                ? "bg-amber-500 text-black border-amber-400 font-black shadow-sm"
+                : "bg-zinc-900 text-zinc-400 border-white/10 hover:text-white hover:border-white/25"
             }`}
           >
-            <Stamp className="w-3.5 h-3.5" />
-            3. Marca D&apos;água Fotos
+            <Stamp className="w-4 h-4 shrink-0" />
+            <span className="leading-tight">Marca D&apos;água Fotos</span>
           </button>
+
           <button
             onClick={() => setActiveSubTab("SNIPPETS")}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition ${
+            className={`p-3 rounded-xl border text-left flex flex-col gap-1.5 transition ${
               activeSubTab === "SNIPPETS"
-                ? "bg-amber-500 text-black font-black"
-                : "text-zinc-400 hover:text-white"
+                ? "bg-amber-500 text-black border-amber-400 font-black shadow-sm"
+                : "bg-zinc-900 text-zinc-400 border-white/10 hover:text-white hover:border-white/25"
             }`}
           >
-            4. Pixels (Code Snippets)
+            <FileCode2 className="w-4 h-4 shrink-0" />
+            <span className="leading-tight">Pixels &amp; Snippets</span>
           </button>
+
           <button
             onClick={() => setActiveSubTab("SEO_FEED")}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition ${
+            className={`p-3 rounded-xl border text-left flex flex-col gap-1.5 transition ${
               activeSubTab === "SEO_FEED"
-                ? "bg-amber-500 text-black font-black"
-                : "text-zinc-400 hover:text-white"
+                ? "bg-amber-500 text-black border-amber-400 font-black shadow-sm"
+                : "bg-zinc-900 text-zinc-400 border-white/10 hover:text-white hover:border-white/25"
             }`}
           >
-            5. Google Shopping XML
+            <TrendingUp className="w-4 h-4 shrink-0" />
+            <span className="leading-tight">Google Shopping XML</span>
           </button>
         </div>
       </div>
@@ -197,22 +206,22 @@ export default function PluginsWordpressManager() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-white/5 text-xs font-bold scrollbar-none">
-            <span className="text-zinc-400 mr-2">Filtrar:</span>
+          <div className="flex flex-wrap items-center gap-1.5 pb-3 border-b border-white/5 text-[11px] font-bold">
+            <span className="text-zinc-400 mr-1">Filtrar:</span>
             {[
-              { id: "TODOS", label: "Todos os Plugins" },
-              { id: "COMMERCE", label: "💳 Pagamentos, Frete & Notificações" },
-              { id: "MARKETING", label: "📈 Marketing, SEO & Fotos" },
-              { id: "PERFORMANCE", label: "⚡ Bloat Eliminado (LiteSpeed, WebP, Woodmart)" },
-              { id: "SECURITY", label: "🛡️ Tapa-buracos de Segurança" },
+              { id: "TODOS", label: "Todos" },
+              { id: "COMMERCE", label: "Pagamentos & Frete" },
+              { id: "MARKETING", label: "Marketing, SEO & Fotos" },
+              { id: "PERFORMANCE", label: "Bloat Eliminado" },
+              { id: "SECURITY", label: "Segurança" },
             ].map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setSelectedFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition ${
+                className={`px-2.5 py-1.5 rounded-lg border transition ${
                   selectedFilter === tab.id
-                    ? "bg-amber-500 text-black font-black"
-                    : "bg-zinc-900 text-zinc-400 hover:text-white"
+                    ? "bg-amber-500 text-black border-amber-400 font-black"
+                    : "bg-zinc-900 text-zinc-400 border-white/10 hover:text-white"
                 }`}
               >
                 {tab.label}

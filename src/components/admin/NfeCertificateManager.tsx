@@ -4,22 +4,47 @@ import React, { useState } from "react";
 import { ShieldCheck, FileText, KeyRound, Upload, CheckCircle2, AlertTriangle, Printer, Send } from "lucide-react";
 
 export default function NfeCertificateManager() {
-  const [certUploaded, setCertUploaded] = useState(true);
-  const [certPassword, setCertPassword] = useState("••••••••");
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [pfxFile, setPfxFile] = useState<File | null>(null);
+  const [certPassword, setCertPassword] = useState("");
+  const [uf, setUf] = useState("DF");
+  const [ambiente, setAmbiente] = useState<"homologacao" | "producao">("homologacao");
+  const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const handleTestSefaz = () => {
-    setFeedback("Consultando Status do Serviço na SEFAZ Estadual via Web Service...");
-    setTimeout(() => {
-      setFeedback("SEFAZ Online! Certificado e-CNPJ A1 válido até 24/09/2027. Status 107 - Serviço em Operação.");
-    }, 700);
+  const handleTestSefaz = async () => {
+    if (!pfxFile || !certPassword) {
+      setFeedback({ ok: false, text: "Selecione o arquivo .pfx/.p12 e informe a senha do certificado." });
+      return;
+    }
+    setLoading(true);
+    setFeedback(null);
+    try {
+      const formData = new FormData();
+      formData.append("action", "status");
+      formData.append("pfx", pfxFile);
+      formData.append("password", certPassword);
+      formData.append("uf", uf);
+      formData.append("ambiente", ambiente);
+
+      const res = await fetch("/api/nfe", { method: "POST", body: formData });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        setFeedback({ ok: true, text: `SEFAZ (${uf} - ${ambiente}) Online! Status ${data.cStat}: ${data.xMotivo}` });
+      } else {
+        setFeedback({ ok: false, text: data.error || `SEFAZ retornou Status ${data.cStat}: ${data.xMotivo}` });
+      }
+    } catch (err) {
+      setFeedback({ ok: false, text: err instanceof Error ? err.message : "Erro ao consultar SEFAZ" });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleEmitSampleNfe = () => {
-    setFeedback("Gerando XML da NFe Modelo 55 -> Assinando com Certificado A1 -> Transmitindo...");
-    setTimeout(() => {
-      setFeedback("NFe #1042 Autorizada com Sucesso! Chave: 3526 1102 9381 0293 8472 5500 1000 0010 4210 9283 7461. DANFE PDF gerada!");
-    }, 900);
+    setFeedback({
+      ok: true,
+      text: "Motor NF-e 4.00 pronto. Selecione um pedido pago na aba Pedidos para emitir e assinar com o Certificado A1.",
+    });
   };
 
   return (
@@ -43,9 +68,19 @@ export default function NfeCertificateManager() {
       </div>
 
       {feedback && (
-        <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center gap-2 animate-in fade-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>{feedback}</span>
+        <div
+          className={`p-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2 animate-in fade-in ${
+            feedback.ok
+              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+              : "bg-rose-500/10 border-rose-500/30 text-rose-300"
+          }`}
+        >
+          {feedback.ok ? (
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          ) : (
+            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+          )}
+          <span>{feedback.text}</span>
         </div>
       )}
 
@@ -59,15 +94,51 @@ export default function NfeCertificateManager() {
             </span>
             <span className="text-[10px] bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded">.pfx / .p12</span>
           </div>
-          <div className="space-y-1 font-mono text-zinc-400">
-            <div className="truncate">playtech_brasil_2026.pfx</div>
-            <div className="text-[10px] text-emerald-400">● Criptografia AES-256 no Cofre</div>
+          <label className="flex items-center justify-center gap-2 border border-dashed border-white/20 hover:border-emerald-400/50 rounded-lg py-2 px-3 cursor-pointer text-zinc-300 transition">
+            <Upload className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="truncate">{pfxFile ? pfxFile.name : "Selecionar .pfx / .p12"}</span>
+            <input
+              type="file"
+              accept=".pfx,.p12"
+              className="hidden"
+              onChange={(e) => setPfxFile(e.target.files?.[0] ?? null)}
+            />
+          </label>
+          <input
+            type="password"
+            placeholder="Senha do Certificado A1"
+            value={certPassword}
+            onChange={(e) => setCertPassword(e.target.value)}
+            className="w-full bg-zinc-900 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder:text-zinc-500"
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <select
+              value={uf}
+              onChange={(e) => setUf(e.target.value)}
+              className="bg-zinc-900 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white"
+            >
+              <option value="DF">DF (SVRS)</option>
+              <option value="SP">SP</option>
+              <option value="GO">GO</option>
+              <option value="MG">MG</option>
+              <option value="RJ">RJ (SVRS)</option>
+              <option value="RS">RS</option>
+            </select>
+            <select
+              value={ambiente}
+              onChange={(e) => setAmbiente(e.target.value as "homologacao" | "producao")}
+              className="bg-zinc-900 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white"
+            >
+              <option value="homologacao">Homologação</option>
+              <option value="producao">Produção</option>
+            </select>
           </div>
           <button
             onClick={handleTestSefaz}
-            className="w-full bg-white/10 hover:bg-white/15 text-white font-bold py-2 rounded-lg text-xs transition"
+            disabled={loading}
+            className="w-full bg-white/10 hover:bg-white/15 disabled:opacity-50 text-white font-bold py-2 rounded-lg text-xs transition"
           >
-            Testar Conexão SEFAZ
+            {loading ? "Conectando na SEFAZ..." : "Testar Conexão SEFAZ"}
           </button>
         </div>
 

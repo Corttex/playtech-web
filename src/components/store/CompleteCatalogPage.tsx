@@ -185,7 +185,7 @@ export default function CompleteCatalogPage() {
         <motion.aside
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
-          className={`space-y-6 bg-white dark:bg-gray-850 p-5 rounded-3xl border border-gray-200 dark:border-gray-750 shadow-sm ${
+          className={`space-y-6 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-gray-200 dark:border-slate-800 shadow-sm ${
             mobileFilterOpen ? "block" : "hidden lg:block"
           } lg:col-span-3`}
         >

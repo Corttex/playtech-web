@@ -11,7 +11,8 @@ import {
   ExternalLink,
   CheckCircle2,
   Layers,
-  ArrowRight
+  ArrowRight,
+  Upload
 } from "lucide-react";
 import { useStore, HeroSlide, SecondaryBanners } from "@/store/useStore";
 
@@ -30,6 +31,38 @@ const CATEGORIES_LIST = [
 ];
 
 export default function HeroBannersManager() {
+  const [uploadingKey, setUploadingKey] = useState<string | null>(null);
+
+  const handleR2Upload = async (key: string, file: File | undefined, onUrl: (url: string) => void) => {
+    if (!file) return;
+    setUploadingKey(key);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/storage/upload", { method: "POST", body: formData });
+      const data = await res.json();
+      if (res.ok && data?.file?.url) {
+        onUrl(data.file.url);
+        // Salva automaticamente na vitrine logo após preencher o link
+        setTimeout(() => {
+          try {
+            const latest = useStore.getState();
+            localStorage.setItem("playtech_hero_slides", JSON.stringify(latest.heroSlides));
+            localStorage.setItem("playtech_secondary_banners", JSON.stringify(latest.secondaryBanners));
+          } catch {}
+          setSaveSuccessMsg(true);
+          setTimeout(() => setSaveSuccessMsg(false), 3000);
+        }, 100);
+      } else {
+        alert(data?.error || "Erro ao enviar imagem para o R2");
+      }
+    } catch {
+      alert("Falha de rede ao enviar imagem para o R2");
+    } finally {
+      setUploadingKey(null);
+    }
+  };
+
   const {
     heroSlides,
     secondaryBanners,
@@ -267,7 +300,23 @@ export default function HeroBannersManager() {
 
                   {/* URL da Imagem de Fundo 100% */}
                   <div className="space-y-1.5">
-                    <label className="font-bold text-zinc-400">URL da Imagem (Fundo 100%)</label>
+                    <div className="flex items-center justify-between">
+                      <label className="font-bold text-zinc-400">URL da Imagem (Fundo 100%)</label>
+                      <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[10px] font-bold cursor-pointer transition">
+                        <Upload className="w-3 h-3" />
+                        {uploadingKey === `hero-${idx}` ? "Subindo..." : "Subir R2"}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) =>
+                            handleR2Upload(`hero-${idx}`, e.target.files?.[0], (url) =>
+                              updateHeroSlide(idx, { image: url })
+                            )
+                          }
+                        />
+                      </label>
+                    </div>
                     <input
                       type="text"
                       value={slide.image}
@@ -280,7 +329,7 @@ export default function HeroBannersManager() {
 
                 {/* Mini Preview do Slide */}
                 <div className="pt-2">
-                  <div className="relative h-24 rounded-2xl overflow-hidden bg-black/60 border border-white/10 flex items-center px-4">
+                  <div className="preserve-dark relative h-24 rounded-2xl overflow-hidden bg-black/80 border border-white/10 flex items-center px-4">
                     <img
                       src={slide.image}
                       alt={slide.title}
@@ -351,7 +400,23 @@ export default function HeroBannersManager() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-zinc-400">URL da Imagem 100%</label>
+                <div className="flex items-center justify-between">
+                  <label className="font-bold text-zinc-400">URL da Imagem 100%</label>
+                  <label className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[10px] font-bold cursor-pointer transition">
+                    <Upload className="w-3 h-3" />
+                    {uploadingKey === "headphones" ? "Subindo..." : "Subir R2"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) =>
+                        handleR2Upload("headphones", e.target.files?.[0], (url) =>
+                          updateSecondaryBanner("headphones", { image: url })
+                        )
+                      }
+                    />
+                  </label>
+                </div>
                 <input
                   type="text"
                   value={secondaryBanners.headphones.image}
@@ -411,7 +476,23 @@ export default function HeroBannersManager() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-zinc-400">URL da Imagem 100%</label>
+                <div className="flex items-center justify-between">
+                  <label className="font-bold text-zinc-400">URL da Imagem 100%</label>
+                  <label className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[10px] font-bold cursor-pointer transition">
+                    <Upload className="w-3 h-3" />
+                    {uploadingKey === "gamestick" ? "Subindo..." : "Subir R2"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) =>
+                        handleR2Upload("gamestick", e.target.files?.[0], (url) =>
+                          updateSecondaryBanner("gamestick", { image: url })
+                        )
+                      }
+                    />
+                  </label>
+                </div>
                 <input
                   type="text"
                   value={secondaryBanners.gamestick.image}
@@ -471,7 +552,23 @@ export default function HeroBannersManager() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-zinc-400">URL da Imagem 100%</label>
+                <div className="flex items-center justify-between">
+                  <label className="font-bold text-zinc-400">URL da Imagem 100%</label>
+                  <label className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[10px] font-bold cursor-pointer transition">
+                    <Upload className="w-3 h-3" />
+                    {uploadingKey === "smartwatch" ? "Subindo..." : "Subir R2"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) =>
+                        handleR2Upload("smartwatch", e.target.files?.[0], (url) =>
+                          updateSecondaryBanner("smartwatch", { image: url })
+                        )
+                      }
+                    />
+                  </label>
+                </div>
                 <input
                   type="text"
                   value={secondaryBanners.smartwatch.image}

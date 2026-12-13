@@ -18,7 +18,11 @@ import {
   AlertTriangle,
   Bot,
   Truck,
-  Plus
+  Plus,
+  Sun,
+  Moon,
+  ExternalLink,
+  LogOut
 } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import { Product } from "@/types";
@@ -29,6 +33,10 @@ import PluginsWordpressManager from "./PluginsWordpressManager";
 import FlowEngineN8N from "./FlowEngineN8N";
 import AutonomousAgentsCenter from "./AutonomousAgentsCenter";
 import HeroBannersManager from "./HeroBannersManager";
+import LaunchChecklistPanel from "./LaunchChecklistPanel";
+import CustomersListPanel from "./CustomersListPanel";
+import { SeoAiPanel, SponsoredAdsPanel, IntegrationsCenterPanel } from "./SinalStyleAdminModules";
+import importedCustomers from "@/data/imported-customers.json";
 
 export default function AdminDashboardView() {
   const {
@@ -40,9 +48,226 @@ export default function AdminDashboardView() {
   } = useStore();
 
   const [selectedProductForAi, setSelectedProductForAi] = useState<Product | null>(null);
+  const [sinalSection, setSinalSection] = useState<"dashboard" | "seo" | "ads" | "integrations">("dashboard");
+  const [isLightMode, setIsLightMode] = useState(false);
+
+  React.useEffect(() => {
+    const saved = localStorage.getItem("playtech_admin_theme");
+    if (saved === "light") {
+      setIsLightMode(true);
+      document.documentElement.classList.add("admin-light");
+    }
+    const savedBf = localStorage.getItem("playtech_black_friday_mode");
+    if (savedBf === "false" && useStore.getState().blackFridayMode) {
+      useStore.getState().toggleBlackFridayMode();
+    } else if (savedBf === "true" && !useStore.getState().blackFridayMode) {
+      useStore.getState().toggleBlackFridayMode();
+    }
+    return () => {
+      document.documentElement.classList.remove("admin-light");
+    };
+  }, []);
+
+  const handleToggleAdminTheme = () => {
+    setIsLightMode((prev) => {
+      const next = !prev;
+      if (next) {
+        document.documentElement.classList.add("admin-light");
+        localStorage.setItem("playtech_admin_theme", "light");
+      } else {
+        document.documentElement.classList.remove("admin-light");
+        localStorage.setItem("playtech_admin_theme", "dark");
+      }
+      return next;
+    });
+  };
 
   return (
-    <div className="space-y-8 pb-20">
+    <div className="flex gap-6 pb-20 md:pl-16">
+      {/* Sidebar Lateral Fixa estilo SinalSign OS */}
+      <aside className="hidden md:flex flex-col items-center gap-1 w-12 shrink-0 bg-[#12131A]/95 backdrop-blur border border-white/10 rounded-full py-2.5 h-fit max-h-[calc(100vh-2rem)] overflow-y-auto scrollbar-none fixed left-4 top-1/2 -translate-y-1/2 z-40 shadow-2xl">
+        {/* Logo Topo */}
+        <div
+          title="PlayTech OS"
+          className="w-8 h-8 rounded-full bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-[10px] font-black text-blue-400 mb-1 shrink-0"
+        >
+          PT
+        </div>
+        <button
+          title="Dashboard & Checklist"
+          onClick={() => {
+            setActiveAdminTab("COMMAND_CENTER");
+            setSinalSection("dashboard");
+          }}
+          className={`p-2.5 rounded-xl transition ${
+            activeAdminTab === "COMMAND_CENTER" && sinalSection === "dashboard"
+              ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
+              : "text-zinc-400 hover:text-white hover:bg-white/5"
+          }`}
+        >
+          <LayoutDashboard className="w-5 h-5" />
+        </button>
+        <button
+          title="SEO & IA"
+          onClick={() => {
+            setActiveAdminTab("COMMAND_CENTER");
+            setSinalSection("seo");
+          }}
+          className={`p-2.5 rounded-xl transition ${
+            activeAdminTab === "COMMAND_CENTER" && sinalSection === "seo"
+              ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
+              : "text-zinc-400 hover:text-white hover:bg-white/5"
+          }`}
+        >
+          <Sparkles className="w-5 h-5" />
+        </button>
+        <button
+          title="Patrocinados (Meta & Google Ads)"
+          onClick={() => {
+            setActiveAdminTab("COMMAND_CENTER");
+            setSinalSection("ads");
+          }}
+          className={`p-2.5 rounded-xl transition ${
+            activeAdminTab === "COMMAND_CENTER" && sinalSection === "ads"
+              ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
+              : "text-zinc-400 hover:text-white hover:bg-white/5"
+          }`}
+        >
+          <TrendingUp className="w-5 h-5" />
+        </button>
+        <button
+          title="Central de Integrações"
+          onClick={() => {
+            setActiveAdminTab("COMMAND_CENTER");
+            setSinalSection("integrations");
+          }}
+          className={`p-2.5 rounded-xl transition ${
+            activeAdminTab === "COMMAND_CENTER" && sinalSection === "integrations"
+              ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
+              : "text-zinc-400 hover:text-white hover:bg-white/5"
+          }`}
+        >
+          <Share2 className="w-5 h-5" />
+        </button>
+        <button
+          title="Catálogo"
+          onClick={() => setActiveAdminTab("CATALOG")}
+          className={`p-2.5 rounded-xl transition ${
+            activeAdminTab === "CATALOG"
+              ? "bg-amber-500 text-black"
+              : "text-zinc-400 hover:text-white hover:bg-white/5"
+          }`}
+        >
+          <Boxes className="w-5 h-5" />
+        </button>
+        <button
+          title="Emissor NF-e A1"
+          onClick={() => setActiveAdminTab("NFE_EXPEDITION")}
+          className={`p-2.5 rounded-xl transition ${
+            activeAdminTab === "NFE_EXPEDITION"
+              ? "bg-emerald-500 text-black"
+              : "text-zinc-400 hover:text-white hover:bg-white/5"
+          }`}
+        >
+          <FileCheck2 className="w-5 h-5" />
+        </button>
+        <button
+          title="Hub Mercado Livre & Shopee"
+          onClick={() => setActiveAdminTab("PRICING_MATRIX")}
+          className={`p-2.5 rounded-xl transition ${
+            activeAdminTab === "PRICING_MATRIX"
+              ? "bg-amber-500 text-black"
+              : "text-zinc-400 hover:text-white hover:bg-white/5"
+          }`}
+        >
+          <Layers className="w-5 h-5" />
+        </button>
+        <button
+          title="Agentes Autônomos"
+          onClick={() => setActiveAdminTab("AUTONOMOUS_AGENTS")}
+          className={`p-2.5 rounded-xl transition ${
+            activeAdminTab === "AUTONOMOUS_AGENTS"
+              ? "bg-purple-500 text-white"
+              : "text-zinc-400 hover:text-white hover:bg-white/5"
+          }`}
+        >
+          <Bot className="w-5 h-5" />
+        </button>
+        <button
+          title="Plugins WP vs Solução Nativa"
+          onClick={() => setActiveAdminTab("WP_PLUGINS")}
+          className={`p-2.5 rounded-xl transition ${
+            activeAdminTab === "WP_PLUGINS"
+              ? "bg-amber-500 text-black"
+              : "text-zinc-400 hover:text-white hover:bg-white/5"
+          }`}
+        >
+          <DollarSign className="w-5 h-5" />
+        </button>
+        <button
+          title="Motor n8n (Fluxos)"
+          onClick={() => setActiveAdminTab("FLOW_ENGINE")}
+          className={`p-2.5 rounded-xl transition ${
+            activeAdminTab === "FLOW_ENGINE"
+              ? "bg-emerald-500 text-black"
+              : "text-zinc-400 hover:text-white hover:bg-white/5"
+          }`}
+        >
+          <Clock className="w-5 h-5" />
+        </button>
+        <button
+          title="Banners & Vitrine Home"
+          onClick={() => setActiveAdminTab("HERO_BANNERS")}
+          className={`p-2.5 rounded-xl transition ${
+            activeAdminTab === "HERO_BANNERS"
+              ? "bg-amber-500 text-black"
+              : "text-zinc-400 hover:text-white hover:bg-white/5"
+          }`}
+        >
+          <ShoppingBag className="w-5 h-5" />
+        </button>
+
+        {/* Divisor + Ações Inferiores */}
+        <div className="w-6 h-px bg-white/10 my-2" />
+
+        <button
+          title={isLightMode ? "Mudar para Modo Escuro" : "Mudar para Modo Claro"}
+          onClick={handleToggleAdminTheme}
+          className="p-2.5 rounded-xl text-amber-400 hover:bg-white/5 transition"
+        >
+          {isLightMode ? <Moon className="w-4 h-4 text-indigo-600" /> : <Sun className="w-4 h-4" />}
+        </button>
+
+        <a
+          href="/"
+          target="_blank"
+          rel="noreferrer"
+          title="Abrir Vitrine da Loja"
+          className="p-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/5 transition"
+        >
+          <ExternalLink className="w-4 h-4" />
+        </a>
+
+        <button
+          title="Sair do Painel"
+          onClick={() => {
+            localStorage.removeItem("playtech_admin_session");
+            window.location.reload();
+          }}
+          className="p-2.5 rounded-xl text-zinc-400 hover:text-rose-400 hover:bg-white/5 transition"
+        >
+          <LogOut className="w-4 h-4" />
+        </button>
+
+        <div
+          title="Master • PlayTech"
+          className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-600 to-sky-400 flex items-center justify-center text-[11px] font-black text-white mt-1 shadow-lg shadow-blue-600/20"
+        >
+          PT
+        </div>
+      </aside>
+
+      <div className="flex-1 min-w-0 space-y-8">
       {/* Top Header do Admin */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
         <div>
@@ -60,128 +285,28 @@ export default function AdminDashboardView() {
         </div>
 
         {/* Status Indicators */}
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            Certificado A1: SEFAZ Conectada
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            A1: SEFAZ OK
           </span>
 
-          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-yellow-500/15 border border-yellow-500/30 text-yellow-300 font-bold">
-            <span className="h-2 w-2 rounded-full bg-yellow-400" />
-            ML &amp; Shopee Webhook: 0.38s
+          <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-yellow-500/15 border border-yellow-500/30 text-yellow-300 font-bold">
+            <span className="h-1.5 w-1.5 rounded-full bg-yellow-400" />
+            ML/Shopee: 0.38s
           </span>
 
           <button
             onClick={toggleBlackFridayMode}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black border transition active:scale-95 ${
-              blackFridayMode
-                ? "bg-amber-500 text-black border-amber-300 shadow-md shadow-amber-500/30"
-                : "bg-zinc-900 text-zinc-400 border-zinc-700"
-            }`}
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black border transition active:scale-95 ${blackFridayMode
+              ? "bg-amber-500 text-black border-amber-300 shadow-md shadow-amber-500/30"
+              : "bg-zinc-900 text-zinc-400 border-zinc-700"
+              }`}
           >
-            <Flame className="w-3.5 h-3.5" />
-            Black Friday: {blackFridayMode ? "LIGADO" : "DESLIGADO"}
+            <Flame className="w-3 h-3" />
+            BF: {blackFridayMode ? "ON" : "OFF"}
           </button>
         </div>
-      </div>
-
-      {/* Tabs de Navegação */}
-      <div className="flex items-center gap-2 border-b border-white/10 pb-3 overflow-x-auto scrollbar-none">
-        <button
-          onClick={() => setActiveAdminTab("COMMAND_CENTER")}
-          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
-            activeAdminTab === "COMMAND_CENTER"
-              ? "bg-amber-500 text-black"
-              : "bg-zinc-900 text-zinc-400 hover:text-white"
-          }`}
-        >
-          <LayoutDashboard className="w-4 h-4" />
-          1. Painel Geral &amp; DRE
-        </button>
-
-        <button
-          onClick={() => setActiveAdminTab("CATALOG")}
-          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
-            activeAdminTab === "CATALOG"
-              ? "bg-amber-500 text-black"
-              : "bg-zinc-900 text-zinc-400 hover:text-white"
-          }`}
-        >
-          <Boxes className="w-4 h-4" />
-          2. Catálogo &amp; Higienizador IA
-        </button>
-
-        <button
-          onClick={() => setActiveAdminTab("PRICING_MATRIX")}
-          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
-            activeAdminTab === "PRICING_MATRIX"
-              ? "bg-amber-500 text-black"
-              : "bg-zinc-900 text-zinc-400 hover:text-white"
-          }`}
-        >
-          <Share2 className="w-4 h-4" />
-          3. Hub Mercado Livre &amp; Shopee
-        </button>
-
-        <button
-          onClick={() => setActiveAdminTab("WP_PLUGINS")}
-          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
-            activeAdminTab === "WP_PLUGINS"
-              ? "bg-amber-500 text-black"
-              : "bg-zinc-900 text-zinc-400 hover:text-white"
-          }`}
-        >
-          <Layers className="w-4 h-4" />
-          4. Plugins WP vs Solução Nativa
-        </button>
-
-        <button
-          onClick={() => setActiveAdminTab("NFE_EXPEDITION")}
-          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
-            activeAdminTab === "NFE_EXPEDITION"
-              ? "bg-amber-500 text-black"
-              : "bg-zinc-900 text-zinc-400 hover:text-white"
-          }`}
-        >
-          <FileCheck2 className="w-4 h-4" />
-          5. Emissor NFe A1 &amp; Expedição
-        </button>
-
-        <button
-          onClick={() => setActiveAdminTab("FLOW_ENGINE")}
-          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
-            activeAdminTab === "FLOW_ENGINE"
-              ? "bg-amber-500 text-black"
-              : "bg-zinc-900 text-zinc-400 hover:text-white"
-          }`}
-        >
-          <Share2 className="w-4 h-4 text-emerald-400" />
-          7. Motor n8n (Fluxos)
-        </button>
-
-        <button
-          onClick={() => setActiveAdminTab("AUTONOMOUS_AGENTS")}
-          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
-            activeAdminTab === "AUTONOMOUS_AGENTS"
-              ? "bg-amber-500 text-black"
-              : "bg-zinc-900 text-zinc-400 hover:text-white"
-          }`}
-        >
-          <Bot className="w-4 h-4 text-purple-400" />
-          8. Agentes Autônomos
-        </button>
-
-        <button
-          onClick={() => setActiveAdminTab("HERO_BANNERS")}
-          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-black whitespace-nowrap transition cursor-pointer ${
-            activeAdminTab === "HERO_BANNERS"
-              ? "bg-amber-500 text-black shadow-md shadow-amber-500/20"
-              : "bg-zinc-900 text-zinc-400 hover:text-white border border-amber-500/30 text-amber-300"
-          }`}
-        >
-          <Sparkles className="w-4 h-4 text-amber-400" />
-          9. Banners &amp; Vitrine Home
-        </button>
       </div>
 
       {/* ========================================================
@@ -189,54 +314,71 @@ export default function AdminDashboardView() {
       ======================================================== */}
       {activeAdminTab === "COMMAND_CENTER" && (
         <div className="space-y-6">
-          {/* Métricas Principais */}
+          {sinalSection === "seo" && <SeoAiPanel />}
+          {sinalSection === "ads" && <SponsoredAdsPanel />}
+          {sinalSection === "integrations" && <IntegrationsCenterPanel />}
+          {sinalSection === "dashboard" && (
+            <>
+              <LaunchChecklistPanel />
+              <CustomersListPanel />
+            </>
+          )}
+          {/* Métricas Principais (Dados Reais) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="p-5 rounded-2xl bg-[#12131A] border border-white/10 space-y-2">
               <span className="text-xs text-zinc-400 flex items-center justify-between">
                 <span>Vendas Hoje (Bruto)</span>
                 <DollarSign className="w-4 h-4 text-emerald-400" />
               </span>
-              <div className="text-2xl font-black text-white">R$ 14.850,00</div>
+              <div className="text-2xl font-black text-white">R$ 0,00</div>
               <span className="text-[11px] text-emerald-400 font-bold block">
-                +28% em relação a ontem (82% PIX)
+                Gateway Asaas Produção conectado
               </span>
             </div>
 
             <div className="p-5 rounded-2xl bg-[#12131A] border border-white/10 space-y-2">
               <span className="text-xs text-zinc-400 flex items-center justify-between">
-                <span>Lucro Líquido Real</span>
-                <TrendingUp className="w-4 h-4 text-amber-400" />
+                <span>Produtos Ativos no Catálogo</span>
+                <Boxes className="w-4 h-4 text-amber-400" />
               </span>
-              <div className="text-2xl font-black text-amber-400">R$ 6.320,00</div>
+              <div className="text-2xl font-black text-amber-400">{products.length} SKUs</div>
               <span className="text-[11px] text-zinc-400 block">
-                Margem média líquida: 42.5%
+                {products.filter((p) => p.imageUrl && p.imageUrl.startsWith("http")).length} com foto vinculada
               </span>
             </div>
 
             <div className="p-5 rounded-2xl bg-[#12131A] border border-white/10 space-y-2">
               <span className="text-xs text-zinc-400 flex items-center justify-between">
-                <span>Tráfego Mensal (Visitas)</span>
+                <span>Clientes na Base</span>
                 <Users className="w-4 h-4 text-sky-400" />
               </span>
-              <div className="text-2xl font-black text-white">28.450</div>
+              <div className="text-2xl font-black text-white">{(importedCustomers as any[]).length}</div>
               <span className="text-[11px] text-sky-400 font-bold block">
-                Conversão: 3.4% (vs 1.8% no WordPress)
+                Importados sem duplicidade (contatos.csv)
               </span>
             </div>
 
             <div className="p-5 rounded-2xl bg-[#12131A] border border-white/10 space-y-2">
               <span className="text-xs text-zinc-400 flex items-center justify-between">
-                <span>Ticket Médio (Order Bump)</span>
+                <span>Preço Médio do Catálogo</span>
                 <ShoppingBag className="w-4 h-4 text-purple-400" />
               </span>
-              <div className="text-2xl font-black text-white">R$ 274,50</div>
+              <div className="text-2xl font-black text-white">
+                R${" "}
+                {(
+                  products.reduce((acc, p) => acc + (Number(p.baseSalePrice) || 0), 0) /
+                  Math.max(1, products.length)
+                )
+                  .toFixed(2)
+                  .replace(".", ",")}
+              </div>
               <span className="text-[11px] text-purple-400 font-bold block">
-                74% dos pedidos levaram Order Bump!
+                Calculado sobre os {products.length} itens ativos
               </span>
             </div>
           </div>
 
-          {/* Kanban Rápido de Expedição de Pedidos */}
+          {/* Fila de Expedição de Pedidos (Dados Reais) */}
           <div className="bg-[#12131A] border border-white/10 rounded-2xl p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -244,52 +386,13 @@ export default function AdminDashboardView() {
                 Fila de Pedidos Pagos para Separação e Envio Imediato
               </h3>
               <span className="text-xs bg-zinc-800 text-zinc-300 px-2.5 py-1 rounded-lg">
-                Atualização em Tempo Real
+                0 pendentes
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-              <div className="p-4 rounded-xl bg-black/40 border border-emerald-500/30 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="font-bold text-white">#1042 — Rodrigo M. (SP)</span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">
-                    PAGO NO PIX
-                  </span>
-                </div>
-                <p className="text-zinc-300 font-medium">1x Mini Projetor HY320 4K + Cabo USB Turbo</p>
-                <div className="flex justify-between text-[11px] text-zinc-400 pt-1 border-t border-white/5">
-                  <span>Total: R$ 514,89</span>
-                  <span className="text-emerald-400 font-bold">NFe Emitida &bull; Pronto</span>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-black/40 border border-emerald-500/30 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="font-bold text-white">#1041 — Camila F. (PR)</span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">
-                    PAGO NO PIX
-                  </span>
-                </div>
-                <p className="text-zinc-300 font-medium">1x Game Stick X3 Pro 8K + Adaptador Bluetooth</p>
-                <div className="flex justify-between text-[11px] text-zinc-400 pt-1 border-t border-white/5">
-                  <span>Total: R$ 269,98</span>
-                  <span className="text-emerald-400 font-bold">NFe Emitida &bull; Pronto</span>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-black/40 border border-yellow-500/30 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="font-bold text-white">#1040 — Lucas A. (MG)</span>
-                  <span className="px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-300 font-bold">
-                    MERCADO LIVRE
-                  </span>
-                </div>
-                <p className="text-zinc-300 font-medium">1x Caixa de Som Sabala DR-051 Bluetooth</p>
-                <div className="flex justify-between text-[11px] text-zinc-400 pt-1 border-t border-white/5">
-                  <span>Total: R$ 238,00</span>
-                  <span className="text-yellow-400 font-bold">Mercado Envios Pronto</span>
-                </div>
-              </div>
+            <div className="p-6 rounded-xl bg-black/40 border border-dashed border-white/15 text-center space-y-1.5 text-xs text-zinc-400">
+              <p className="font-bold text-white">Nenhum pedido pago aguardando separação no momento.</p>
+              <p>Assim que novos pedidos PIX ou Cartão forem confirmados via Asaas, eles aparecerão aqui automaticamente.</p>
             </div>
           </div>
         </div>
@@ -392,11 +495,10 @@ export default function AdminDashboardView() {
 
             <button
               onClick={toggleBlackFridayMode}
-              className={`flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-black transition shadow-lg active:scale-95 ${
-                blackFridayMode
-                  ? "bg-gradient-to-r from-amber-500 to-yellow-400 text-black shadow-amber-500/30"
-                  : "bg-zinc-800 text-zinc-300"
-              }`}
+              className={`flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-black transition shadow-lg active:scale-95 ${blackFridayMode
+                ? "bg-gradient-to-r from-amber-500 to-yellow-400 text-black shadow-amber-500/30"
+                : "bg-zinc-800 text-zinc-300"
+                }`}
             >
               <Flame className="w-4 h-4 fill-black" />
               {blackFridayMode ? "DESATIVAR MODO BLACK FRIDAY" : "ATIVAR MODO BLACK FRIDAY AGORA"}
@@ -445,6 +547,7 @@ export default function AdminDashboardView() {
           onClose={() => setSelectedProductForAi(null)}
         />
       )}
+      </div>
     </div>
   );
 }

@@ -278,6 +278,9 @@ export const useStore = create<StoreState>((set, get) => ({
   toggleBlackFridayMode: () =>
     set((state) => {
       const newMode = !state.blackFridayMode;
+      if (typeof window !== "undefined") {
+        localStorage.setItem("playtech_black_friday_mode", String(newMode));
+      }
       const updatedCart = state.cart.map((item) => ({
         ...item,
         selectedPrice: newMode ? item.product.bfSalePrice : item.product.baseSalePrice,

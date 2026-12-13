@@ -1,0 +1,146 @@
+[
+  {
+    "id": "17922017615",
+    "name": "Ester Neres",
+    "document": "097.429.321-07",
+    "personType": "Pessoa Física",
+    "email": "esterlindinha77@gmail.com",
+    "phone": "61984094059",
+    "address": {
+      "street": "Quadra 52",
+      "number": "01",
+      "complement": "Rua 38",
+      "neighborhood": "Parque Estrela Dalva XI",
+      "zip": "72906464",
+      "city": "Santo Antônio do Descoberto",
+      "state": "GO"
+    },
+    "customerSince": "26/01/2026"
+  },
+  {
+    "id": "17857171131",
+    "name": "Felipe Amorim dos Santos",
+    "document": "471.113.078-01",
+    "personType": "Pessoa Física",
+    "email": "felipeamorim999@gmail.com",
+    "phone": "(13) 99781-2736",
+    "address": {
+      "street": "Rua José Basílio da Gama",
+      "number": "236",
+      "complement": "Casa",
+      "neighborhood": "Solemar",
+      "zip": "11709380",
+      "city": "Praia Grande",
+      "state": "SP"
+    },
+    "customerSince": "20/12/2025"
+  },
+  {
+    "id": "17527366053",
+    "name": "felipe sousa",
+    "document": "076.964.461-93",
+    "personType": "Pessoa Física",
+    "email": "raimundofelipe635@gmail.com",
+    "phone": "61991036159",
+    "address": {
+      "street": "QNN 9 Conjunto E",
+      "number": "04",
+      "complement": "",
+      "neighborhood": "Ceilândia Norte (Ceilândia)",
+      "zip": "72225095",
+      "city": "Brasília",
+      "state": "DF"
+    },
+    "customerSince": "11/07/2025"
+  },
+  {
+    "id": "18177107337",
+    "name": "Guilherme Santos",
+    "document": "025.581.681-26",
+    "personType": "Pessoa Física",
+    "email": "guilhermesantox216@icloud.con",
+    "phone": "61998658727",
+    "address": {
+      "street": "SQ 9 Quadra 04 lote 01",
+      "number": "230",
+      "complement": "Condomínio alto do lago",
+      "neighborhood": "Park",
+      "zip": "72880392",
+      "city": "Cidade Ocidental",
+      "state": "GO"
+    },
+    "customerSince": "02/06/2026"
+  },
+  {
+    "id": "17688168211",
+    "name": "JOZIMAR PRUDENTE",
+    "document": "054.916.689-07",
+    "personType": "Pessoa Física",
+    "email": "jozimarprudente@gmail.com",
+    "phone": "(47) 99283-2516",
+    "address": {
+      "street": "Rua André Ricardo Luchini",
+      "number": "591",
+      "complement": "",
+      "neighborhood": "Itoupava Central",
+      "zip": "89062235",
+      "city": "Blumenau",
+      "state": "SC"
+    },
+    "customerSince": "03/10/2025"
+  },
+  {
+    "id": "17894968452",
+    "name": "LEANDSON DA SILVA",
+    "document": "160.124.784-29",
+    "personType": "Pessoa Física",
+    "email": "joaoleandson@gmail.com",
+    "phone": "17991815657",
+    "address": {
+      "street": "Rua",
+      "number": "17",
+      "complement": "",
+      "neighborhood": "Centro",
+      "zip": "15775000",
+      "city": "Santa Fé do Sul",
+      "state": "SP"
+    },
+    "customerSince": "12/01/2026"
+  },
+  {
+    "id": "17959032630",
+    "name": "Robson Moore",
+    "document": "005.722.407-24",
+    "personType": "Pessoa Física",
+    "email": "robsonmoore058@gmail.com",
+    "phone": "22986528264",
+    "address": {
+      "street": "Rua Wilson Domingues Pereira",
+      "number": "16",
+      "complement": "Quadra 361",
+      "neighborhood": "Jardim Atlântico Leste (Itaipuaçu)",
+      "zip": "24933830",
+      "city": "Maricá",
+      "state": "RJ"
+    },
+    "customerSince": "13/02/2026"
+  },
+  {
+    "id": "17861995469",
+    "name": "Roniel De Jesus Araújo",
+    "document": "088.519.031-90",
+    "personType": "Pessoa Física",
+    "email": "ronieldejesus88@gmail.com",
+    "phone": "61991156455",
+    "address": {
+      "street": "Rua Minas Gerais",
+      "number": "0",
+      "complement": "Jardim inga,Luziania Go",
+      "neighborhood": "Jardim Zuleika",
+      "zip": "72850565",
+      "city": "Luziânia",
+      "state": "GO"
+    },
+    "customerSince": "23/12/2025"
+  }
+]

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Menu,
   Search,
@@ -49,6 +49,37 @@ export default function PlayTechMotorolaHeader() {
   const [vipWhatsapp, setVipWhatsapp] = useState("");
   const [vipSuccess, setVipSuccess] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
+  const [loggedCustomerName, setLoggedCustomerName] = useState<string | null>(null);
+
+  useEffect(() => {
+    const syncAuth = () => {
+      try {
+        const raw = localStorage.getItem("playtech_customer_session");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          setLoggedCustomerName(parsed?.name?.split(" ")?.[0] || "Cliente");
+        } else {
+          setLoggedCustomerName(null);
+        }
+      } catch {
+        setLoggedCustomerName(null);
+      }
+    };
+    syncAuth();
+    window.addEventListener("playtech-auth-changed", syncAuth);
+    return () => window.removeEventListener("playtech-auth-changed", syncAuth);
+  }, []);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("playtech_black_friday_mode");
+      if (saved === "false" && useStore.getState().blackFridayMode) {
+        useStore.getState().toggleBlackFridayMode();
+      } else if (saved === "true" && !useStore.getState().blackFridayMode) {
+        useStore.getState().toggleBlackFridayMode();
+      }
+    } catch {}
+  }, []);
 
   const searchPreviewResults = useMemo(() => {
     if (!searchQuery.trim()) return [];
@@ -282,8 +313,7 @@ export default function PlayTechMotorolaHeader() {
                     }
                     else if (item.label === "Lançamentos") goDepartment("Projetores & Câmeras");
                     else if (item.label === "Ofertas") {
-                      setSelectedProductForDetail(null);
-                      setActiveView("CATALOG");
+                      window.location.href = "/ofertas";
                     }
                     else if (item.label === "Black Friday") {
                       setSelectedProductForDetail(null);
@@ -499,10 +529,13 @@ export default function PlayTechMotorolaHeader() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.4, delay: 0.54, ease: [0.16, 1, 0.3, 1] }}
               onClick={() => setShowAccountModal(true)}
-              className="hidden sm:flex items-center p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
-              title="Minha Conta & Autoatendimento"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-gray-600 dark:text-gray-300 bg-gray-100/80 dark:bg-gray-800/80 hover:bg-blue-600 hover:text-white transition cursor-pointer"
+              title={loggedCustomerName ? "Minha Conta" : "Entrar ou Cadastrar"}
             >
-              <User className="w-5 h-5" />
+              <User className="w-4 h-4 shrink-0" />
+              <span className="text-[11px] font-bold whitespace-nowrap">
+                {loggedCustomerName ? `Olá, ${loggedCustomerName}` : "Cadastrar"}
+              </span>
             </motion.button>
 
             {/* Carrinho em Formato de Bolinha na Direita com Badge */}

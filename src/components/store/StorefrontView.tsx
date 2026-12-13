@@ -413,46 +413,58 @@ export default function StorefrontView() {
       </section>
 
       {/* ========================================================
-          3. FAIXA DE BENEFÍCIOS FULL-WIDTH (TRUST STRIP PLAYTECH)
+          3. FAIXA DE BENEFÍCIOS — BARRA FLUTUANTE PREMIUM
       ======================================================== */}
-      <section className="w-full bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 py-3.5 shadow-xs">
+      <section className="w-full py-5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                <Truck className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="font-bold text-gray-900 dark:text-white">Envio Expresso Sedex</p>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400">Postagem rápida para todo o Brasil</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="font-bold text-gray-900 dark:text-white">Garantia Oficial PlayTech</p>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400">1 ano de garantia + suporte Brasília</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                <CreditCard className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="font-bold text-gray-900 dark:text-white">Até 12x Sem Juros</p>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400">Ou 5% de desconto à vista no PIX</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="font-bold text-gray-900 dark:text-white">100% Originais Testados</p>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400">Controle rigoroso antes do envio</p>
-              </div>
+          <div className="rounded-2xl bg-white/90 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-slate-200/70 dark:divide-slate-800">
+              {[
+                {
+                  icon: <Truck className="w-5 h-5 text-blue-600 dark:text-blue-400" />,
+                  tag: "SEDEX",
+                  title: "Envio Expresso",
+                  desc: "Postagem rápida para todo o Brasil",
+                },
+                {
+                  icon: <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />,
+                  tag: "1 ANO",
+                  title: "Garantia Oficial",
+                  desc: "Suporte direto PlayTech Brasília",
+                },
+                {
+                  icon: <CreditCard className="w-5 h-5 text-amber-600 dark:text-amber-400" />,
+                  tag: "12X",
+                  title: "Sem Juros ou PIX",
+                  desc: "5% OFF à vista no pagamento PIX",
+                },
+                {
+                  icon: <Sparkles className="w-5 h-5 text-sky-600 dark:text-sky-400" />,
+                  tag: "100%",
+                  title: "Originais Testados",
+                  desc: "Controle de qualidade antes do envio",
+                },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  className="flex items-center gap-3.5 px-5 py-4 hover:bg-slate-50/80 dark:hover:bg-white/[0.03] transition-colors"
+                >
+                  <div className="shrink-0">{item.icon}</div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-xs font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
+                        {item.title}
+                      </p>
+                      <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        {item.tag}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

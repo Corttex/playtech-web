@@ -343,3 +343,115 @@ html.dark body {
 ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
 .dark ::-webkit-scrollbar-thumb { background: #374151; }
 .dark ::-webkit-scrollbar-thumb:hover { background: #4B5563; }
+
+
+/* ========================================================
+   ADMIN LIGHT MODE (Real CSS Palette — Sem filter: invert)
+   Preserva position:fixed do menu lateral e cores reais das imagens
+======================================================== */
+html.admin-light .admin-shell {
+  background-color: #f4f6fa !important;
+  color: #0f172a !important;
+}
+
+html.admin-light .admin-shell .bg-zinc-950\/95,
+html.admin-light .admin-shell .bg-zinc-950,
+html.admin-light .admin-shell .bg-zinc-900\/90,
+html.admin-light .admin-shell .bg-zinc-900\/95,
+html.admin-light .admin-shell .bg-\[\#12131A\],
+html.admin-light .admin-shell .bg-\[\#12131A\]\/95,
+html.admin-light .admin-shell .bg-\[\#141722\] {
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+html.admin-light .admin-shell .bg-\[\#0A0A0E\],
+html.admin-light .admin-shell .bg-\[\#090B10\],
+html.admin-light .admin-shell .bg-black\/40,
+html.admin-light .admin-shell .bg-black\/50,
+html.admin-light .admin-shell .bg-black\/60,
+html.admin-light .admin-shell .bg-zinc-900,
+html.admin-light .admin-shell .bg-zinc-900\/80,
+html.admin-light .admin-shell .bg-zinc-900\/60,
+html.admin-light .admin-shell .bg-zinc-800 {
+  background-color: #f8fafc !important;
+}
+
+html.admin-light .admin-shell .border-white\/10,
+html.admin-light .admin-shell .border-white\/15,
+html.admin-light .admin-shell .border-white\/20,
+html.admin-light .admin-shell .border-zinc-800,
+html.admin-light .admin-shell .border-zinc-700 {
+  border-color: #e2e8f0 !important;
+}
+
+html.admin-light .admin-shell .text-white,
+html.admin-light .admin-shell .text-zinc-100,
+html.admin-light .admin-shell .text-zinc-200 {
+  color: #0f172a !important;
+}
+
+html.admin-light .admin-shell .text-zinc-300,
+html.admin-light .admin-shell .text-zinc-400,
+html.admin-light .admin-shell .text-zinc-500 {
+  color: #475569 !important;
+}
+
+/* Mantém texto branco dentro de botões coloridos (ex: bg-blue-600, bg-purple-500) e previews escuros */
+html.admin-light .admin-shell .bg-blue-600,
+html.admin-light .admin-shell .bg-blue-600 *,
+html.admin-light .admin-shell .bg-purple-500,
+html.admin-light .admin-shell .bg-purple-500 *,
+html.admin-light .admin-shell .from-blue-600,
+html.admin-light .admin-shell .from-blue-600 * {
+  color: #ffffff !important;
+}
+
+html.admin-light .admin-shell input,
+html.admin-light .admin-shell select,
+html.admin-light .admin-shell textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.admin-light .admin-shell .bg-white\/5,
+html.admin-light .admin-shell .bg-white\/10 {
+  background-color: #f1f5f9 !important;
+}
+
+html.admin-light .admin-shell .hover\:bg-white\/5:hover,
+html.admin-light .admin-shell .hover\:bg-white\/10:hover,
+html.admin-light .admin-shell .hover\:bg-white\/15:hover {
+  background-color: #e2e8f0 !important;
+}
+
+/* Preserva previews de banner com fundo escuro e texto branco nítido */
+html.admin-light .admin-shell .preserve-dark {
+  background-color: #090b10 !important;
+}
+html.admin-light .admin-shell .preserve-dark .text-white {
+  color: #ffffff !important;
+}
+html.admin-light .admin-shell .preserve-dark .text-zinc-300,
+html.admin-light .admin-shell .preserve-dark .text-zinc-400 {
+  color: #e4e4e7 !important;
+}
+
+/* Corrige contraste de badges amarelos, âmbar e verdes no Light Mode */
+html.admin-light .admin-shell .text-yellow-300,
+html.admin-light .admin-shell .text-yellow-400,
+html.admin-light .admin-shell .text-amber-300,
+html.admin-light .admin-shell .text-amber-400 {
+  color: #92400e !important;
+}
+html.admin-light .admin-shell .text-emerald-300,
+html.admin-light .admin-shell .text-emerald-400 {
+  color: #047857 !important;
+}
+html.admin-light .admin-shell .text-rose-300,
+html.admin-light .admin-shell .text-rose-400,
+html.admin-light .admin-shell .text-red-300,
+html.admin-light .admin-shell .text-red-400 {
+  color: #b91c1c !important;
+}
