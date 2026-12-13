@@ -174,3 +174,122 @@ export async function checkSefazStatus(params: {
     raw: res.body,
   };
 }
+
+export interface NfeEmitPayload {
+  uf: string;
+  ambiente: SefazAmbiente;
+  serie: string;
+  nNF: string;
+  emitente: {
+    cnpj: string;
+    razaoSocial: string;
+    ie: string;
+    crt?: string;
+    cep: string;
+    uf: string;
+  };
+  destinatario: {
+    nome: string;
+    cpfCnpj: string;
+    email?: string;
+    uf: string;
+  };
+  itens: {
+    codigo: string;
+    descricao: string;
+    ncm: string;
+    cfop: string;
+    qtd: number;
+    valorUnit: number;
+  }[];
+}
+
+export function buildNfe400Xml(payload: NfeEmitPayload): { chave: string; xml: string } {
+  const now = new Date();
+  const aamm = `${String(now.getFullYear()).slice(-2)}${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const cUF = getUfCode(payload.uf);
+  const tpAmb = payload.ambiente === "producao" ? "1" : "2";
+
+  const chave = buildChaveAcesso({
+    cUF,
+    aamm,
+    cnpj: payload.emitente.cnpj,
+    mod: "55",
+    serie: payload.serie,
+    nNF: payload.nNF,
+  });
+
+  const totalProd = payload.itens.reduce((acc, it) => acc + it.qtd * it.valorUnit, 0);
+  const detXml = payload.itens
+    .map(
+      (it, idx) => `<det nItem="${idx + 1}">
+        <prod>
+          <cProd>${it.codigo}</cProd>
+          <cEAN>SEM GTIN</cEAN>
+          <xProd>${it.descricao}</xProd>
+          <NCM>${it.ncm || "85176299"}</NCM>
+          <CFOP>${it.cfop || "5102"}</CFOP>
+          <uCom>UN</uCom>
+          <qCom>${it.qtd.toFixed(4)}</qCom>
+          <vUnCom>${it.valorUnit.toFixed(2)}</vUnCom>
+          <vProd>${(it.qtd * it.valorUnit).toFixed(2)}</vProd>
+          <cEANTrib>SEM GTIN</cEANTrib>
+          <uTrib>UN</uTrib>
+          <qTrib>${it.qtd.toFixed(4)}</qTrib>
+          <vUnTrib>${it.valorUnit.toFixed(2)}</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+        <imposto>
+          <ICMS><ICMSSN102><orig>0</orig><CSOSN>102</CSOSN></ICMSSN102></ICMS>
+        </imposto>
+      </det>`
+    )
+    .join("");
+
+  const destDoc = payload.destinatario.cpfCnpj.replace(/\D/g, "");
+  const destDocTag = destDoc.length > 11 ? `<CNPJ>${destDoc}</CNPJ>` : `<CPF>${destDoc}</CPF>`;
+
+  const xml = `<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe versao="4.00" Id="NFe${chave}">
+    <ide>
+      <cUF>${cUF}</cUF>
+      <cNF>${chave.slice(35, 43)}</cNF>
+      <natOp>VENDA DE MERCADORIA</natOp>
+      <mod>55</mod>
+      <serie>${payload.serie}</serie>
+      <nNF>${payload.nNF}</nNF>
+      <dhEmi>${now.toISOString()}</dhEmi>
+      <tpNF>1</tpNF>
+      <idDest>1</idDest>
+      <tpImp>1</tpImp>
+      <tpEmis>1</tpEmis>
+      <cDV>${chave.slice(-1)}</cDV>
+      <tpAmb>${tpAmb}</tpAmb>
+      <finNFe>1</finNFe>
+      <indFinal>1</indFinal>
+      <indPres>2</indPres>
+      <procEmi>0</procEmi>
+      <verProc>PlayTechOS-1.0</verProc>
+    </ide>
+    <emit>
+      <CNPJ>${payload.emitente.cnpj.replace(/\D/g, "")}</CNPJ>
+      <xNome>${payload.emitente.razaoSocial}</xNome>
+      <IE>${payload.emitente.ie.replace(/\D/g, "")}</IE>
+      <CRT>${payload.emitente.crt || "1"}</CRT>
+    </emit>
+    <dest>
+      ${destDocTag}
+      <xNome>${payload.destinatario.nome}</xNome>
+      <indIEDest>9</indIEDest>
+    </dest>
+    ${detXml}
+    <total>
+      <ICMSTot>
+        <vBC>0.00</vBC><vICMS>0.00</vICMS><vProd>${totalProd.toFixed(2)}</vProd><vNF>${totalProd.toFixed(2)}</vNF>
+      </ICMSTot>
+    </total>
+  </infNFe>
+</NFe>`;
+
+  return { chave, xml };
+}

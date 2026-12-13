@@ -61,7 +61,30 @@ export default function CheckoutView({ onBack }: { onBack: () => void }) {
   }, [cart]);
 
   const freeShipping = cartSubtotal >= freeShippingThreshold;
-  const shippingCost = freeShipping ? 0 : 24.90;
+  const [dynamicShippingCost, setDynamicShippingCost] = useState<number | null>(null);
+  const shippingCost = freeShipping ? 0 : (dynamicShippingCost ?? 24.90);
+
+  React.useEffect(() => {
+    const cleanCep = customer.cep.replace(/\D/g, "");
+    if (cleanCep.length !== 8 || freeShipping) return;
+    let creds: any = undefined;
+    try {
+      const saved = localStorage.getItem("playtech_correios_config");
+      if (saved) creds = JSON.parse(saved);
+    } catch {}
+    fetch("/api/shipping/correios", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cepDestino: cleanCep, pesoGramas: 400, credentials: creds }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.ok && Array.isArray(d.quotes) && d.quotes.length > 0) {
+          setDynamicShippingCost(Number(d.quotes[0].price));
+        }
+      })
+      .catch(() => {});
+  }, [customer.cep, freeShipping]);
   
   // 5% de desconto no PIX
   const pixDiscount = paymentMethod === "PIX" ? (cartSubtotal * 0.05) : 0;
