@@ -1,5 +1,6 @@
 # 1. Base Node.js com Alpine Linux (leve e rápida)
 FROM node:20-alpine AS base
+RUN apk add --no-cache libc6-compat openssl
 
 # 2. Etapa de dependências
 FROM base AS deps
@@ -38,6 +39,8 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/scripts ./scripts
 
 USER nextjs
 

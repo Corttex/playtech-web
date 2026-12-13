@@ -3,6 +3,8 @@ import crypto from "node:crypto";
 import { prisma } from "@/lib/db/prisma";
 import { sendResendEmail } from "@/lib/email/resend";
 
+export const dynamic = "force-dynamic";
+
 function hashPassword(pwd: string): string {
   return crypto.createHash("sha256").update(pwd).digest("hex");
 }
