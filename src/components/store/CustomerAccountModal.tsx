@@ -95,7 +95,29 @@ export default function CustomerAccountModal({ isOpen, onClose }: CustomerAccoun
     try {
       const savedSession = localStorage.getItem(SESSION_KEY);
       if (savedSession) {
-        setCurrentUser(JSON.parse(savedSession));
+        const parsedUser = JSON.parse(savedSession);
+        setCurrentUser(parsedUser);
+        if (parsedUser?.email) {
+          fetch(`/api/orders?email=${encodeURIComponent(parsedUser.email)}`)
+            .then((r) => r.json())
+            .then((d) => {
+              if (d?.ok && Array.isArray(d.orders)) {
+                setOrders(
+                  d.orders.map((o: any) => ({
+                    id: `PT-${o.orderNumber || o.id.slice(0, 6)}`,
+                    date: new Date(o.createdAt).toLocaleDateString("pt-BR"),
+                    status: o.fulfillmentStatus || o.paymentStatus || "PENDENTE",
+                    trackingCode: o.trackingCode || "Aguardando postagem",
+                    total: Number(o.totalAmount || 0),
+                    paymentMethod: o.paymentMethod || "PIX",
+                    nfeKey: o.nfeKey || "Em processamento",
+                    items: [],
+                  }))
+                );
+              }
+            })
+            .catch(() => {});
+        }
       }
       const savedOrders = localStorage.getItem(ORDERS_KEY);
       if (savedOrders) {
@@ -117,7 +139,7 @@ export default function CustomerAccountModal({ isOpen, onClose }: CustomerAccoun
     setTimeout(() => setSaveToast(null), 2500);
   };
 
-  const persistUser = (user: CustomerProfile) => {
+  const persistUser = (user: CustomerProfile, syncAction: "register" | "update" = "update") => {
     setCurrentUser(user);
     localStorage.setItem(SESSION_KEY, JSON.stringify(user));
     try {
@@ -128,6 +150,30 @@ export default function CustomerAccountModal({ isOpen, onClose }: CustomerAccoun
       else list.push(user);
       localStorage.setItem(USERS_DB_KEY, JSON.stringify(list));
     } catch {}
+    // Sincroniza com PostgreSQL via /api/customers em produção
+    fetch("/api/customers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: syncAction,
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        document: user.document,
+        phone: user.phone,
+        password: user.password,
+        address: user.address,
+      }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.ok && d?.customer?.id && d.customer.id !== user.id) {
+          const synced = { ...user, id: d.customer.id };
+          setCurrentUser(synced);
+          localStorage.setItem(SESSION_KEY, JSON.stringify(synced));
+        }
+      })
+      .catch(() => {});
     window.dispatchEvent(new Event("playtech-auth-changed"));
   };
 
@@ -155,7 +201,7 @@ export default function CustomerAccountModal({ isOpen, onClose }: CustomerAccoun
         state: "",
       },
     };
-    persistUser(newUser);
+    persistUser(newUser, "register");
     notify("Cadastro realizado com sucesso! Bem-vindo à PlayTech.");
   };
 

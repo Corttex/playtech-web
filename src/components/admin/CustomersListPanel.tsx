@@ -20,7 +20,32 @@ interface Customer {
 
 export default function CustomersListPanel() {
   const [query, setQuery] = useState("");
-  const customers = (importedCustomers as Customer[]) || [];
+  const [customers, setCustomers] = useState<Customer[]>((importedCustomers as Customer[]) || []);
+
+  React.useEffect(() => {
+    fetch("/api/customers")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.ok && Array.isArray(d.customers) && d.customers.length > 0) {
+          setCustomers(
+            d.customers.map((c: any) => ({
+              id: c.id,
+              name: c.name,
+              document: c.document || "",
+              personType: c.personType || "Pessoa Física",
+              email: c.email || "",
+              phone: c.phone || "",
+              address: {
+                city: c.addressJson?.city || "",
+                state: c.addressJson?.state || "",
+              },
+              customerSince: c.createdAt ? new Date(c.createdAt).toLocaleDateString("pt-BR") : "",
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const filtered = customers.filter((c) => {
     const q = query.toLowerCase();

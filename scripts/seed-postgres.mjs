@@ -4,8 +4,22 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
+function cleanStr(val) {
+  if (val == null) return "";
+  return Array.from(String(val))
+    .filter((ch) => {
+      const cp = ch.codePointAt(0) ?? 0;
+      return cp !== 0 && !(cp >= 0xd800 && cp <= 0xdfff);
+    })
+    .join("");
+}
+
+function safeSlice(val, maxLen) {
+  return Array.from(cleanStr(val)).slice(0, maxLen).join("");
+}
+
 function slugify(str) {
-  return String(str || "item")
+  return cleanStr(str || "item")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
@@ -39,21 +53,21 @@ async function main() {
       const saved = await prisma.product.upsert({
         where: { sku },
         update: {
-          storefrontTitle: p.storefrontTitle || p.title || sku,
+          storefrontTitle: cleanStr(p.storefrontTitle || p.title || sku),
           baseSalePrice: Number(p.baseSalePrice || 0),
           bfSalePrice: p.bfSalePrice ? Number(p.bfSalePrice) : null,
           compareAtPrice: p.compareAtPrice ? Number(p.compareAtPrice) : null,
           costPrice: Number(p.costPrice || 0),
           stockPhysical: Number(p.stockQuantity || 0),
-          ncm: p.ncm || null,
+          ncm: p.ncm ? cleanStr(p.ncm) : null,
         },
         create: {
           sku,
-          invoiceTitle: (p.title || p.storefrontTitle || sku).slice(0, 120),
-          storefrontTitle: p.storefrontTitle || p.title || sku,
+          invoiceTitle: safeSlice(p.title || p.storefrontTitle || sku, 120),
+          storefrontTitle: cleanStr(p.storefrontTitle || p.title || sku),
           slug: prodSlug,
-          shortHeadline: p.shortDescription ? String(p.shortDescription).slice(0, 200) : null,
-          descriptionHtml: p.description || "",
+          shortHeadline: p.shortDescription ? safeSlice(p.shortDescription, 200) : null,
+          descriptionHtml: cleanStr(p.description || ""),
           technicalSpecsJson: {},
           costPrice: Number(p.costPrice || 0),
           baseSalePrice: Number(p.baseSalePrice || 0),
@@ -64,7 +78,7 @@ async function main() {
           lengthCm: 15,
           widthCm: 15,
           heightCm: 10,
-          ncm: p.ncm || null,
+          ncm: p.ncm ? cleanStr(p.ncm) : null,
           categoryId: category.id,
         },
       });

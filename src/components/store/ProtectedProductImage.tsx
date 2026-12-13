@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { Package } from "lucide-react";
 
 interface ProtectedProductImageProps {
   src?: string;
@@ -10,16 +11,6 @@ interface ProtectedProductImageProps {
   aspectClass?: string;
 }
 
-/**
- * ProtectedProductImage
- * 1. Exibe a imagem do produto.
- * 2. Posiciona marca d'água oficial do Favicon no rodapé direito com opacidade elegante.
- * 3. Cria uma camada invisível transparente (overlay anti-pirataria):
- *    - Bloqueia arrastar a imagem (drag & drop).
- *    - Se o usuário clicar com botão direito e for em "Salvar imagem como...",
- *      o navegador salva a camada transparente com a logo oficial da PlayTech no lugar!
- *    - Impede a cópia direta do arquivo original por concorrentes.
- */
 export default function ProtectedProductImage({
   src,
   alt,
@@ -27,20 +18,26 @@ export default function ProtectedProductImage({
   badgeContent,
   aspectClass = "aspect-square"
 }: ProtectedProductImageProps) {
+  const [imgFailed, setImgFailed] = useState(false);
+
   return (
-    <div className={`relative select-none overflow-hidden flex items-center justify-center w-full ${aspectClass}`}>
-      {/* 1. Imagem Real do Produto no Fundo */}
-      {src ? (
+    <div className={`relative select-none overflow-hidden flex items-center justify-center w-full bg-slate-100 dark:bg-slate-800/60 ${aspectClass}`}>
+      {/* 1. Imagem Real do Produto no Fundo com Fallback automático para 404 no R2 */}
+      {src && !imgFailed ? (
         <img
           src={src}
           alt={alt}
           className={`${className} pointer-events-none`}
           loading="lazy"
           draggable={false}
+          onError={() => setImgFailed(true)}
           onContextMenu={(e) => e.preventDefault()}
         />
       ) : (
-        <div className="text-gray-400 text-xs">Sem foto</div>
+        <div className="flex flex-col items-center justify-center gap-2 p-4 text-center text-slate-400 dark:text-slate-500">
+          <Package className="w-8 h-8 opacity-60" />
+          <span className="text-[10px] font-bold uppercase tracking-wider">PlayTech Brasil</span>
+        </div>
       )}
 
       {/* 2. Marca d'Água Oficial do Favicon no Rodapé Direito */}

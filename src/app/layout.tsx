@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import "./globals.css";
 import StructuredData from "@/components/seo/StructuredData";
+import TrackingScripts from "@/components/seo/TrackingScripts";
 
 export const metadata: Metadata = {
   title: "PlayTech Brasil | Tecnologia & Inovação — Loja Oficial",
@@ -30,6 +31,7 @@ export default async function RootLayout({
     <html lang="pt-BR" className={isDark ? "dark" : "light"} style={{ colorScheme: savedTheme }}>
       <body className="min-h-screen bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 antialiased selection:bg-blue-600 selection:text-white">
         <StructuredData />
+        <TrackingScripts />
         {children}
       </body>
     </html>
