@@ -113,25 +113,174 @@ export function SponsoredAdsPanel() {
 }
 
 export function IntegrationsCenterPanel() {
+  const [correiosUser, setCorreiosUser] = useState("");
+  const [correiosAccessCode, setCorreiosAccessCode] = useState("");
+  const [correiosPostingCard, setCorreiosPostingCard] = useState("");
+  const [correiosCepOrigem, setCorreiosCepOrigem] = useState("70070-010");
+  const [testCep, setTestCep] = useState("01310-100");
+  const [testingCorreios, setTestingCorreios] = useState(false);
+  const [correiosResult, setCorreiosResult] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    try {
+      const saved = localStorage.getItem("playtech_correios_config");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.user) setCorreiosUser(parsed.user);
+        if (parsed.accessCode) setCorreiosAccessCode(parsed.accessCode);
+        if (parsed.postingCard) setCorreiosPostingCard(parsed.postingCard);
+        if (parsed.cepOrigem) setCorreiosCepOrigem(parsed.cepOrigem);
+      }
+    } catch {}
+  }, []);
+
+  const handleSaveCorreios = () => {
+    localStorage.setItem(
+      "playtech_correios_config",
+      JSON.stringify({
+        user: correiosUser.trim(),
+        accessCode: correiosAccessCode.trim(),
+        postingCard: correiosPostingCard.trim(),
+        cepOrigem: correiosCepOrigem.trim(),
+      })
+    );
+    setCorreiosResult("Credenciais dos Correios salvas no painel!");
+  };
+
+  const handleTestCorreios = async () => {
+    setTestingCorreios(true);
+    setCorreiosResult(null);
+    try {
+      const res = await fetch("/api/shipping/correios", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cepDestino: testCep,
+          pesoGramas: 500,
+          credentials: {
+            user: correiosUser.trim(),
+            accessCode: correiosAccessCode.trim(),
+            postingCard: correiosPostingCard.trim(),
+            cepOrigem: correiosCepOrigem.trim(),
+          },
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        const summary = (data.quotes || [])
+          .map((q: any) => `${q.serviceName}: R$ ${Number(q.price).toFixed(2)} (${q.deliveryDays}d)`)
+          .join(" | ");
+        setCorreiosResult(
+          `${data.mode === "CORREIOS_API" ? "✅ API Oficial Correios" : "ℹ️ Modo Estimado"} → ${summary}${
+            data.warning ? ` (${data.warning})` : ""
+          }`
+        );
+      } else {
+        setCorreiosResult(`Erro: ${data.error || "Falha ao calcular frete"}`);
+      }
+    } catch {
+      setCorreiosResult("Erro de rede ao consultar /api/shipping/correios.");
+    } finally {
+      setTestingCorreios(false);
+    }
+  };
+
   const integrations = [
     { name: "Google Analytics 4 (GA4) & GTM", status: "Configurar ID", url: "https://analytics.google.com/" },
     { name: "Google Search Console", status: "Verificar Domínio", url: "https://search.google.com/search-console" },
     { name: "Google Ads API & Merchant Center", status: "Conectar Conta", url: "https://ads.google.com/" },
     { name: "Meta Pixel + API de Conversões (CAPI)", status: "Configurar Token", url: "https://developers.facebook.com/apps/" },
-    { name: "Asaas Pagamentos (PIX / Cartão)", status: "Configurado", url: "https://www.asaas.com/" },
+    { name: "Asaas Pagamentos (PIX / Cartão)", status: "Produção Ativa", url: "https://www.asaas.com/" },
+    { name: "Resend E-mail (playtechbr.com.br)", status: "Domínio Verificado", url: "https://resend.com/domains" },
     { name: "SEFAZ NF-e 4.00 (Certificado A1)", status: "Pronto no Painel", url: "#" },
   ];
 
   return (
-    <div className="bg-[#12131A] border border-white/10 rounded-2xl p-6 space-y-4">
+    <div className="bg-[#12131A] border border-white/10 rounded-2xl p-6 space-y-6">
       <div>
         <h3 className="text-lg font-bold text-white flex items-center gap-2">
           <Globe className="w-5 h-5 text-sky-400" />
           Central de Integrações &amp; APIs
         </h3>
         <p className="text-xs text-zinc-400">
-          Conecte Google Cloud, Search Console, Google Ads, Meta CAPI, Asaas e SEFAZ.
+          Conecte Correios (Contrato Prata), Google Cloud, Search Console, Google Ads, Meta CAPI, Asaas e SEFAZ.
         </p>
+      </div>
+
+      {/* Bloco Correios Contrato Prata */}
+      <div className="p-5 rounded-2xl bg-black/40 border border-amber-500/30 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h4 className="text-sm font-bold text-white">Correios • Contrato Prata (API Oficial CWS)</h4>
+            <p className="text-[11px] text-zinc-400">
+              Preencha os dados do portal cws.correios.com.br para ativar o cálculo real de SEDEX (03220) e PAC (03298).
+            </p>
+          </div>
+          <a
+            href="https://cws.correios.com.br/"
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs text-amber-400 hover:underline inline-flex items-center gap-1 font-bold"
+          >
+            Abrir CWS Correios <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <input
+            placeholder="Usuário Meu Correios (CNPJ)"
+            value={correiosUser}
+            onChange={(e) => setCorreiosUser(e.target.value)}
+            className="bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-white"
+          />
+          <input
+            type="password"
+            placeholder="Código de Acesso API (CWS)"
+            value={correiosAccessCode}
+            onChange={(e) => setCorreiosAccessCode(e.target.value)}
+            className="bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-white"
+          />
+          <input
+            placeholder="Nº Cartão de Postagem"
+            value={correiosPostingCard}
+            onChange={(e) => setCorreiosPostingCard(e.target.value)}
+            className="bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-white"
+          />
+          <input
+            placeholder="CEP Origem (Ex: 70070-010)"
+            value={correiosCepOrigem}
+            onChange={(e) => setCorreiosCepOrigem(e.target.value)}
+            className="bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-white"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <button
+            onClick={handleSaveCorreios}
+            className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black transition"
+          >
+            Salvar Dados Correios
+          </button>
+          <input
+            placeholder="CEP Destino p/ teste"
+            value={testCep}
+            onChange={(e) => setTestCep(e.target.value)}
+            className="w-40 bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-white"
+          />
+          <button
+            onClick={handleTestCorreios}
+            disabled={testingCorreios}
+            className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold transition"
+          >
+            {testingCorreios ? "Consultando..." : "Testar Frete SEDEX/PAC"}
+          </button>
+        </div>
+
+        {correiosResult && (
+          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+            {correiosResult}
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
