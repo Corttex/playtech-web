@@ -43,6 +43,14 @@ export default function PlayTechMotorolaHeader() {
 
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.body.classList.toggle("menu-drawer-open", drawerOpen);
+    return () => {
+      document.body.classList.remove("menu-drawer-open");
+    };
+  }, [drawerOpen]);
   const [showVipModal, setShowVipModal] = useState(false);
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [vipEmail, setVipEmail] = useState("");

@@ -455,7 +455,7 @@ export default function PlayTechFooterComplete() {
         href="https://wa.me/5561996613292?text=Ol%C3%A1%20PlayTech!"
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-6 left-6 z-50 bg-[#25D366] hover:bg-[#1db954] text-white p-3.5 rounded-full shadow-lg hover:shadow-xl hover:scale-110 active:scale-95 transition-all flex items-center group"
+        className="floating-wpp-btn fixed bottom-6 left-6 z-50 bg-[#25D366] hover:bg-[#1db954] text-white p-3.5 rounded-full shadow-lg hover:shadow-xl hover:scale-110 active:scale-95 transition-all flex items-center group"
         aria-label="WhatsApp"
       >
         <MessageCircle className="w-6 h-6 fill-white" />

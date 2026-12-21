@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+body.menu-drawer-open .floating-wpp-btn {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8);
+}
+
 /* ========================================================
    DESIGN SYSTEM — PLAYTECH STORE (CLEAN ENTERPRISE)
    Referência: Motorola Brasil + FourServ + Magazine Luiza
