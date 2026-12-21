@@ -8,6 +8,50 @@ body.menu-drawer-open .floating-wpp-btn {
   transform: scale(0.8);
 }
 
+/* =========================================================
+   PlayTech OS Admin — Matte Carbon + PlayTech Blue Theme
+   ========================================================= */
+html:not(.admin-light) .playtech-admin-shell {
+  --pt-bg: #0b0c0e;
+  --pt-card: #14161a;
+  --pt-card-elevated: #191c22;
+  --pt-border: rgba(255, 255, 255, 0.07);
+  --pt-blue: #3b82f6;
+  --pt-blue-glow: rgba(59, 130, 246, 0.28);
+  --pt-violet: #8b5cf6;
+  color: #f4f6fb;
+}
+
+html:not(.admin-light) .playtech-admin-shell .bg-\[\#12131A\] {
+  background-color: #14161a !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+html:not(.admin-light) .playtech-admin-shell .bg-amber-500 {
+  background-color: #3b82f6 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.25);
+}
+
+html:not(.admin-light) .playtech-admin-shell .bg-amber-500:hover {
+  background-color: #2563eb !important;
+}
+
+html:not(.admin-light) .playtech-admin-shell .text-amber-400,
+html:not(.admin-light) .playtech-admin-shell .text-amber-300 {
+  color: #60a5fa !important;
+}
+
+html:not(.admin-light) .playtech-admin-shell .border-amber-500\/30,
+html:not(.admin-light) .playtech-admin-shell .border-amber-400 {
+  border-color: rgba(59, 130, 246, 0.45) !important;
+}
+
+html:not(.admin-light) .playtech-admin-shell .bg-amber-500\/15 {
+  background-color: rgba(59, 130, 246, 0.14) !important;
+}
+
 /* ========================================================
    DESIGN SYSTEM — PLAYTECH STORE (CLEAN ENTERPRISE)
    Referência: Motorola Brasil + FourServ + Magazine Luiza

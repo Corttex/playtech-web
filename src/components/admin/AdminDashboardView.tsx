@@ -83,9 +83,9 @@ export default function AdminDashboardView() {
   };
 
   return (
-    <div className="flex gap-6 pb-20 md:pl-16">
-      {/* Sidebar Lateral Fixa estilo SinalSign OS */}
-      <aside className="hidden md:flex flex-col items-center gap-1 w-12 shrink-0 bg-[#12131A]/95 backdrop-blur border border-white/10 rounded-full py-2.5 h-fit max-h-[calc(100vh-2rem)] overflow-y-auto scrollbar-none fixed left-4 top-1/2 -translate-y-1/2 z-40 shadow-2xl">
+    <div className="playtech-admin-shell flex gap-6 pb-20 md:pl-16">
+      {/* Sidebar Lateral Fixa estilo Matte Carbon + PlayTech Blue */}
+      <aside className="hidden md:flex flex-col items-center gap-1 w-14 shrink-0 bg-[#121418]/95 backdrop-blur-xl border border-white/[0.08] rounded-2xl py-3 h-fit max-h-[calc(100vh-2rem)] overflow-y-auto scrollbar-none fixed left-4 top-1/2 -translate-y-1/2 z-40 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
         {/* Logo Topo */}
         <div
           title="PlayTech OS"
