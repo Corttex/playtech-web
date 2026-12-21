@@ -10,6 +10,24 @@ export function SeoAiPanel() {
   const [desc, setDesc] = useState(
     "Loja oficial PlayTech Brasil. Projetores 4K, Fones Bluetooth, Smartwatches e Acessórios com envio expresso e garantia."
   );
+  const [strategy, setStrategy] = useState<"mobile" | "desktop">("mobile");
+  const [psLoading, setPsLoading] = useState(false);
+  const [psData, setPsData] = useState<any>(null);
+
+  const runPageSpeed = async (s: "mobile" | "desktop") => {
+    setStrategy(s);
+    setPsLoading(true);
+    try {
+      const res = await fetch(`/api/seo/pagespeed?url=${encodeURIComponent("https://playtechbr.com.br")}&strategy=${s}`, {
+        cache: "no-store",
+      });
+      setPsData(await res.json());
+    } catch {
+      setPsData({ ok: false, error: "Falha ao executar PageSpeed Insights." });
+    } finally {
+      setPsLoading(false);
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -17,15 +35,99 @@ export function SeoAiPanel() {
         <div>
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-400" />
-            Analisador Completo de SEO &amp; GEO com IA
+            Analisador Completo de SEO, GEO &amp; SpeedTest (PageSpeed Insights)
           </h3>
           <p className="text-xs text-zinc-400 mt-1">
-            Edite Meta Title, Meta Description, Schema Product/Organization e simule o resultado no Google (SERP).
+            Edite Meta Tags, simule o resultado no Google (SERP) e teste Performance, SEO, Acessibilidade e Core Web Vitals ao vivo.
           </p>
         </div>
-        <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
-          Saúde SEO: 92/100
-        </span>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => runPageSpeed("mobile")}
+            disabled={psLoading}
+            className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black text-xs font-black"
+          >
+            {psLoading && strategy === "mobile" ? "Testando..." : "SpeedTest Mobile"}
+          </button>
+          <button
+            onClick={() => runPageSpeed("desktop")}
+            disabled={psLoading}
+            className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold"
+          >
+            {psLoading && strategy === "desktop" ? "Testando..." : "SpeedTest Desktop"}
+          </button>
+        </div>
+      </div>
+
+      {/* Resultado PageSpeed Insights */}
+      {psData && (
+        <div className="bg-[#12131A] border border-white/10 rounded-2xl p-5 space-y-4">
+          {psData.ok ? (
+            <>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {[
+                  { label: "Performance", value: psData.scores.performance },
+                  { label: "SEO", value: psData.scores.seo },
+                  { label: "Acessibilidade", value: psData.scores.accessibility },
+                  { label: "Boas Práticas", value: psData.scores.bestPractices },
+                ].map((m) => (
+                  <div key={m.label} className="p-3 rounded-xl bg-black/40 border border-white/10 text-center">
+                    <div className="text-[11px] text-zinc-400">{m.label} ({psData.strategy})</div>
+                    <div
+                      className={`text-2xl font-black mt-1 ${
+                        m.value >= 90 ? "text-emerald-400" : m.value >= 50 ? "text-amber-400" : "text-rose-400"
+                      }`}
+                    >
+                      {m.value}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs">
+                <div className="p-2.5 rounded-lg bg-white/5"><span className="text-zinc-400 block text-[10px]">LCP</span><strong className="text-white">{psData.vitals.lcp}</strong></div>
+                <div className="p-2.5 rounded-lg bg-white/5"><span className="text-zinc-400 block text-[10px]">CLS</span><strong className="text-white">{psData.vitals.cls}</strong></div>
+                <div className="p-2.5 rounded-lg bg-white/5"><span className="text-zinc-400 block text-[10px]">FCP</span><strong className="text-white">{psData.vitals.fcp}</strong></div>
+                <div className="p-2.5 rounded-lg bg-white/5"><span className="text-zinc-400 block text-[10px]">TBT</span><strong className="text-white">{psData.vitals.tbt}</strong></div>
+                <div className="p-2.5 rounded-lg bg-white/5"><span className="text-zinc-400 block text-[10px]">Speed Index</span><strong className="text-white">{psData.vitals.speedIndex}</strong></div>
+              </div>
+            </>
+          ) : (
+            <div className="text-xs text-amber-300 flex items-center justify-between gap-2">
+              <span>{psData.error}</span>
+              <a
+                href={psData.manualUrl || "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fplaytechbr.com.br"}
+                target="_blank"
+                rel="noreferrer"
+                className="underline text-sky-400 shrink-0"
+              >
+                Abrir PageSpeed Web
+              </a>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Atalhos Rápidos SEO / GEO */}
+      <div className="flex flex-wrap gap-2 text-xs">
+        {[
+          { label: "PageSpeed Web", url: "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fplaytechbr.com.br" },
+          { label: "Rich Results Test", url: "https://search.google.com/test/rich-results" },
+          { label: "robots.txt", url: "/robots.txt" },
+          { label: "sitemap.xml (317 prod.)", url: "/sitemap.xml" },
+          { label: "llms.txt", url: "/llms.txt" },
+          { label: "llms-full.txt", url: "/llms-full.txt" },
+          { label: "Feed Merchant XML", url: "/api/feeds/google-merchant.xml" },
+        ].map((lk) => (
+          <a
+            key={lk.label}
+            href={lk.url}
+            target="_blank"
+            rel="noreferrer"
+            className="px-3 py-1.5 rounded-xl bg-black/40 border border-white/10 hover:border-sky-400/50 text-sky-400 font-semibold flex items-center gap-1"
+          >
+            {lk.label} <ExternalLink className="w-3 h-3" />
+          </a>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

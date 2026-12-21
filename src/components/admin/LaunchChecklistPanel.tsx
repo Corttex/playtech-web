@@ -221,6 +221,53 @@ const ITEMS: ChecklistItem[] = [
     analysis: "Inclua link para playtechbr.com.br, destaques de Envio/Rastreio, Clientes Reais, Garantias e Promoções.",
     links: [{ label: "Instagram @playtechbr", url: "https://instagram.com/playtechbr" }],
   },
+  {
+    id: "pagespeed",
+    category: "seo",
+    title: "Testar Velocidade (PageSpeed Insights / Core Web Vitals)",
+    subtitle: "Medir LCP, CLS, FCP, Performance e SEO mobile/desktop",
+    analysis: "Execute o SpeedTest ao vivo pela nossa API interna (/api/seo/pagespeed) ou no painel oficial do Google.",
+    links: [{ label: "PageSpeed Web", url: "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fplaytechbr.com.br" }],
+    testEndpoint: "/api/seo/pagespeed?url=https%3A%2F%2Fplaytechbr.com.br&strategy=mobile",
+  },
+  {
+    id: "geo-llms",
+    category: "seo",
+    title: "GEO / IAs: llms.txt + GPTBot / PerplexityBot / Google-Extended",
+    subtitle: "Aparecer nas respostas do ChatGPT, Gemini, Perplexity e IA do Google",
+    analysis: "robots.txt e llms.txt/llms-full.txt já estão configurados e liberados para os crawlers de IA.",
+    links: [
+      { label: "robots.txt", url: "/robots.txt" },
+      { label: "llms.txt", url: "/llms.txt" },
+      { label: "llms-full.txt", url: "/llms-full.txt" },
+    ],
+    testEndpoint: "/llms.txt",
+  },
+  {
+    id: "meta-api",
+    category: "meta",
+    title: "Integrar Meta Marketing API (act_ID + System User Token)",
+    subtitle: "Subir campanhas automáticas (PAUSED) direto da aba Patrocinados",
+    analysis: "Salve os dados da sua conta de anúncios da PlayTech para puxar gastos/conversões ao vivo e publicar campanhas.",
+    envFields: [
+      { key: "META_AD_ACCOUNT_ID", label: "Meta Ad Account ID (act_...)", placeholder: "act_XXXXXXXXXXXXXXX" },
+      { key: "META_ACCESS_TOKEN", label: "System User Token (ads_read, ads_management)", placeholder: "EAAG...", secret: true },
+    ],
+    links: [{ label: "Meta Developers", url: "https://developers.facebook.com/tools/explorer/" }],
+    testEndpoint: "/api/marketing/meta",
+  },
+  {
+    id: "gads-api",
+    category: "google",
+    title: "Integrar Google Ads API (Customer ID + Conversion ID)",
+    subtitle: "Vincular métricas e conversões de Compra e WhatsApp",
+    analysis: "Preencha o ID de conversões do Google Ads e o Customer ID da conta da PlayTech.",
+    envFields: [
+      { key: "NEXT_PUBLIC_GOOGLE_ADS_ID", label: "Google Ads ID (AW-...)", placeholder: "AW-XXXXXXXXXX" },
+      { key: "GOOGLE_ADS_CUSTOMER_ID", label: "Customer ID (000-000-0000)", placeholder: "000-000-0000" },
+    ],
+    links: [{ label: "Docs Google Ads API", url: "https://developers.google.com/google-ads/api/docs/start" }],
+  },
 ];
 
 const CATEGORIES: { id: Category; label: string; icon: React.ReactNode }[] = [
