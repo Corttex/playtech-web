@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import "./globals.css";
 import StructuredData from "@/components/seo/StructuredData";
 import TrackingScripts from "@/components/seo/TrackingScripts";
+import SmoothScrollProvider from "@/components/animations/SmoothScrollProvider";
 
 export const metadata: Metadata = {
   title: "PlayTech Brasil | Tecnologia & Inovação — Loja Oficial",
@@ -32,6 +33,7 @@ export default async function RootLayout({
       <body className="min-h-screen bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 antialiased selection:bg-blue-600 selection:text-white">
         <StructuredData />
         <TrackingScripts />
+        <SmoothScrollProvider />
         {children}
       </body>
     </html>

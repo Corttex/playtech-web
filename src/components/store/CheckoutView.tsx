@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { trackBeginCheckout, trackPurchase } from "@/lib/analytics/trackEvent";
+import { firePurchaseConfetti } from "@/components/animations/confetti";
 import {
   CreditCard,
   QrCode,
@@ -262,6 +263,7 @@ export default function CheckoutView({ onBack }: { onBack: () => void }) {
       });
 
       // Conclui pedido
+      firePurchaseConfetti();
       setOrderCompleted(true);
     } catch (err: any) {
       console.error("Erro no checkout:", err);
