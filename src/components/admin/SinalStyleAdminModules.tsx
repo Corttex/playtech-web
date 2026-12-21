@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import CloudflareAnalyticsPanel from "./CloudflareAnalyticsPanel";
+import MarketingAiCommandCenter from "./MarketingAiCommandCenter";
 import { Globe, Megaphone, Sparkles, Search, CheckCircle2, ExternalLink } from "lucide-react";
 
 export function SeoAiPanel() {
@@ -59,58 +60,7 @@ export function SeoAiPanel() {
 }
 
 export function SponsoredAdsPanel() {
-  const [tab, setTab] = useState<"meta" | "google">("meta");
-
-  return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <Megaphone className="w-5 h-5 text-amber-400" />
-            Gestor de Patrocinados (Meta Ads &amp; Google Ads)
-          </h3>
-          <p className="text-xs text-zinc-400">Acompanhe investimento, cliques, conversões e planeje campanhas.</p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => setTab("meta")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
-              tab === "meta" ? "bg-blue-600 text-white border-blue-500" : "bg-black/40 text-zinc-300 border-white/10"
-            }`}
-          >
-            Meta Ads (CA01)
-          </button>
-          <button
-            onClick={() => setTab("google")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
-              tab === "google" ? "bg-amber-500 text-black border-amber-400" : "bg-black/40 text-zinc-300 border-white/10"
-            }`}
-          >
-            Google Ads &amp; GA4
-          </button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl bg-[#12131A] border border-white/10">
-          <div className="text-[11px] text-zinc-400">INVESTIMENTO (30D)</div>
-          <div className="text-xl font-black text-white mt-1">R$ 0,00</div>
-        </div>
-        <div className="p-4 rounded-2xl bg-[#12131A] border border-white/10">
-          <div className="text-[11px] text-zinc-400">IMPRESSÕES</div>
-          <div className="text-xl font-black text-white mt-1">0</div>
-        </div>
-        <div className="p-4 rounded-2xl bg-[#12131A] border border-white/10">
-          <div className="text-[11px] text-zinc-400">CLIQUES / CTR</div>
-          <div className="text-xl font-black text-amber-400 mt-1">0 (0.00%)</div>
-        </div>
-        <div className="p-4 rounded-2xl bg-[#12131A] border border-emerald-500/30">
-          <div className="text-[11px] text-emerald-400">CONVERSÕES</div>
-          <div className="text-xl font-black text-white mt-1">0</div>
-        </div>
-      </div>
-    </div>
-  );
+  return <MarketingAiCommandCenter />;
 }
 
 export function IntegrationsCenterPanel() {
