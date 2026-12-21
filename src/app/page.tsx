@@ -1,22 +1,23 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { Flame, ExternalLink, Sun, Moon } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import PlayTechMotorolaHeader from "@/components/store/PlayTechMotorolaHeader";
 import PlayTechFooterComplete from "@/components/store/PlayTechFooterComplete";
 import StorefrontView from "@/components/store/StorefrontView";
-import LandingPageView from "@/components/store/LandingPageView";
 import SlideOverCartGamified from "@/components/store/SlideOverCartGamified";
-import CheckoutView from "@/components/store/CheckoutView";
-import PlayTechSplashScreen from "@/components/store/PlayTechSplashScreen";
-import DepartmentCatalogPage from "@/components/store/DepartmentCatalogPage";
-import CompleteCatalogPage from "@/components/store/CompleteCatalogPage";
 import CartToastNotification from "@/components/store/CartToastNotification";
 import FloatingComparePill from "@/components/store/FloatingComparePill";
-import ProductComparisonModal from "@/components/store/ProductComparisonModal";
-import ProductDemoModal from "@/components/store/ProductDemoModal";
 import MobileBottomDock from "@/components/store/MobileBottomDock";
+
+const LandingPageView = dynamic(() => import("@/components/store/LandingPageView"), { ssr: false });
+const CheckoutView = dynamic(() => import("@/components/store/CheckoutView"), { ssr: false });
+const DepartmentCatalogPage = dynamic(() => import("@/components/store/DepartmentCatalogPage"), { ssr: false });
+const CompleteCatalogPage = dynamic(() => import("@/components/store/CompleteCatalogPage"), { ssr: false });
+const ProductComparisonModal = dynamic(() => import("@/components/store/ProductComparisonModal"), { ssr: false });
+const ProductDemoModal = dynamic(() => import("@/components/store/ProductDemoModal"), { ssr: false });
 
 export default function HomePage() {
   const {
@@ -34,7 +35,6 @@ export default function HomePage() {
   } = useStore();
 
   const [isCheckout, setIsCheckout] = useState(false);
-  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
     const match = document.cookie.match(/playtech_theme=(dark|light)/);
@@ -52,14 +52,6 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen text-gray-900 dark:text-gray-100 font-sans transition-colors duration-500">
-      {/* ── SPLASH SCREEN COM ABERTURA SUAVE (1.8s) ── */}
-      {showSplash && (
-        <PlayTechSplashScreen
-          durationMs={1800}
-          onFinish={() => setShowSplash(false)}
-        />
-      )}
-
       {/* ── MICRO-LOADING RÁPIDO AO CLICAR EM PRODUTOS (280ms) ── */}
       {isProductLoading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/70 dark:bg-gray-950/70 backdrop-blur-xs animate-in fade-in duration-150">
@@ -101,7 +93,7 @@ export default function HomePage() {
             />
           </div>
         ) : (
-          !showSplash && <StorefrontView />
+          <StorefrontView />
         )}
       </main>
 
