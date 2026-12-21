@@ -425,6 +425,17 @@ export default function PlayTechFooterComplete() {
                     {label}
                   </div>
                 ))}
+                <a
+                  href="https://www.siteconfiavel.com.br/site/playtechbr-com-br?id=6b296e377131ebe6d36f6b8f"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Verificar reputação da PlayTech Brasil no Site Confiável"
+                  className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 px-2.5 py-1 rounded-lg shadow-2xs transition"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  SITE CONFIÁVEL
+                  <ExternalLink className="w-2.5 h-2.5 opacity-70" />
+                </a>
               </div>
             </div>
 
