@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import importedProducts from "@/data/imported-products.json";
+import { loadUnifiedProducts } from "@/lib/catalog/loadProducts";
 
 export const dynamic = "force-dynamic";
 
 const BASE_URL = "https://playtechbr.com.br";
 
 export async function GET() {
-  const products = Array.isArray(importedProducts) ? (importedProducts as any[]) : [];
+  const products = await loadUnifiedProducts();
 
   const byCategory = new Map<string, any[]>();
   for (const p of products) {

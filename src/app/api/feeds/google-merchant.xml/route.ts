@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import importedProducts from "@/data/imported-products.json";
+import { loadUnifiedProducts } from "@/lib/catalog/loadProducts";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,7 @@ function stripHtml(value: unknown): string {
 }
 
 export async function GET() {
-  const products = Array.isArray(importedProducts) ? (importedProducts as any[]) : [];
+  const products = await loadUnifiedProducts();
 
   const itemsXml = products
     .filter((p) => p && (p.sku || p.id) && (p.baseSalePrice || p.bfSalePrice))
