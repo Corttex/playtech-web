@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "node:fs";
 import path from "node:path";
+import { prisma } from "@/lib/db/prisma";
 
 export const dynamic = "force-dynamic";
+
+const SITE_SETTING_KEY = "env_overrides";
 
 const ALLOWED_KEYS = new Set([
   "NEXT_PUBLIC_GA4_ID",
@@ -40,31 +43,59 @@ function getEnvLocalPath(): string {
 
 function readEnvFile(filePath: string): Map<string, string> {
   const map = new Map<string, string>();
-  if (!fs.existsSync(filePath)) return map;
-  const content = fs.readFileSync(filePath, "utf8");
-  for (const line of content.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const eq = trimmed.indexOf("=");
-    if (eq === -1) continue;
-    const key = trimmed.slice(0, eq).trim();
-    let val = trimmed.slice(eq + 1).trim();
-    if (
-      (val.startsWith('"') && val.endsWith('"')) ||
-      (val.startsWith("'") && val.endsWith("'"))
-    ) {
-      val = val.slice(1, -1);
+  try {
+    if (!fs.existsSync(filePath)) return map;
+    const content = fs.readFileSync(filePath, "utf8");
+    for (const line of content.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eq = trimmed.indexOf("=");
+      if (eq === -1) continue;
+      const key = trimmed.slice(0, eq).trim();
+      let val = trimmed.slice(eq + 1).trim();
+      if (
+        (val.startsWith('"') && val.endsWith('"')) ||
+        (val.startsWith("'") && val.endsWith("'"))
+      ) {
+        val = val.slice(1, -1);
+      }
+      map.set(key, val);
     }
-    map.set(key, val);
-  }
+  } catch {}
   return map;
+}
+
+async function readDbOverrides(): Promise<Record<string, string>> {
+  try {
+    const row = await prisma.siteSetting.findUnique({ where: { key: SITE_SETTING_KEY } });
+    if (row?.valueJson && typeof row.valueJson === "object" && !Array.isArray(row.valueJson)) {
+      const out: Record<string, string> = {};
+      for (const [k, v] of Object.entries(row.valueJson as Record<string, unknown>)) {
+        if (ALLOWED_KEYS.has(k) && typeof v === "string") {
+          out[k] = v;
+        }
+      }
+      return out;
+    }
+  } catch {}
+  return {};
+}
+
+function isPublicKey(key: string): boolean {
+  return (
+    key.startsWith("NEXT_PUBLIC_") ||
+    key.startsWith("EMAIL_") ||
+    key === "CLOUDFLARE_ZONE_ID" ||
+    key === "CORREIOS_USER" ||
+    key === "CORREIOS_POSTING_CARD" ||
+    key === "CORREIOS_CEP_ORIGEM" ||
+    key === "AURIONMAIL_API_URL"
+  );
 }
 
 function maskValue(key: string, value: string): string {
   if (!value) return "";
-  if (key.startsWith("NEXT_PUBLIC_") || key.startsWith("EMAIL_") || key === "CLOUDFLARE_ZONE_ID" || key === "CORREIOS_USER" || key === "CORREIOS_POSTING_CARD" || key === "CORREIOS_CEP_ORIGEM") {
-    return value;
-  }
+  if (isPublicKey(key)) return value;
   if (value.length <= 6) return "••••••";
   return `••••••${value.slice(-4)}`;
 }
@@ -73,13 +104,21 @@ export async function GET() {
   try {
     const envPath = getEnvLocalPath();
     const fileMap = readEnvFile(envPath);
-    const status: Record<string, { configured: boolean; isPublic: boolean; preview: string }> = {};
+    const dbMap = await readDbOverrides();
 
+    // Hidrata process.env com overrides do banco se ainda não estiverem definidos
+    for (const [k, v] of Object.entries(dbMap)) {
+      if (v && !process.env[k]) {
+        process.env[k] = v;
+      }
+    }
+
+    const status: Record<string, { configured: boolean; isPublic: boolean; preview: string }> = {};
     for (const key of ALLOWED_KEYS) {
-      const val = fileMap.get(key) ?? process.env[key] ?? "";
+      const val = dbMap[key] || fileMap.get(key) || process.env[key] || "";
       status[key] = {
         configured: Boolean(val && val.trim().length > 0),
-        isPublic: key.startsWith("NEXT_PUBLIC_") || key.startsWith("EMAIL_") || key === "CLOUDFLARE_ZONE_ID" || key === "CORREIOS_USER" || key === "CORREIOS_POSTING_CARD" || key === "CORREIOS_CEP_ORIGEM",
+        isPublic: isPublicKey(key),
         preview: maskValue(key, val),
       };
     }
@@ -89,7 +128,7 @@ export async function GET() {
       envFileExists: fs.existsSync(envPath),
       keys: status,
       readOnlyNotice:
-        "Em produção (Coolify/Docker), replique as variáveis no painel de Environment Variables do servidor.",
+        "Em produção (Coolify/Docker), as chaves salvas aqui ficam persistidas no banco PostgreSQL e aplicadas imediatamente no servidor.",
     });
   } catch (err) {
     return NextResponse.json(
@@ -125,37 +164,78 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: "Nenhuma chave válida enviada." }, { status: 400 });
     }
 
-    const envPath = getEnvLocalPath();
-    let lines = fs.existsSync(envPath)
-      ? fs.readFileSync(envPath, "utf8").split(/\r?\n/)
-      : [];
-
     const savedKeys: string[] = [];
+    const currentDb = await readDbOverrides();
+    const nextDb: Record<string, string> = { ...currentDb };
+
     for (const [key, val] of updates) {
-      const formatted = `${key}="${val.replace(/"/g, '\\"')}"`;
-      const idx = lines.findIndex((l) => {
-        const t = l.trim();
-        return t.startsWith(`${key}=`) || t.startsWith(`${key} =`);
-      });
-      if (idx >= 0) {
-        lines[idx] = formatted;
-      } else {
-        lines.push(formatted);
-      }
+      nextDb[key] = val;
       process.env[key] = val;
       savedKeys.push(key);
     }
 
-    fs.writeFileSync(envPath, lines.join("\n"), "utf8");
+    // 1. Persiste no PostgreSQL (funciona em produção Docker/Coolify sem precisar escrever em /app/.env.local)
+    let savedToDb = false;
+    try {
+      await prisma.siteSetting.upsert({
+        where: { key: SITE_SETTING_KEY },
+        update: { valueJson: nextDb },
+        create: { key: SITE_SETTING_KEY, valueJson: nextDb },
+      });
+      savedToDb = true;
+    } catch {}
+
+    // 2. Também tenta atualizar .env.local localmente (ignora EACCES/EROFS em produção Docker)
+    let savedToFile = false;
+    try {
+      const envPath = getEnvLocalPath();
+      const lines = fs.existsSync(envPath)
+        ? fs.readFileSync(envPath, "utf8").split(/\r?\n/)
+        : [];
+      for (const [key, val] of updates) {
+        const formatted = `${key}="${val.replace(/"/g, '\\"')}"`;
+        const idx = lines.findIndex((l) => {
+          const t = l.trim();
+          return t.startsWith(`${key}=`) || t.startsWith(`${key} =`);
+        });
+        if (idx >= 0) {
+          lines[idx] = formatted;
+        } else {
+          lines.push(formatted);
+        }
+      }
+      fs.writeFileSync(envPath, lines.join("\n"), "utf8");
+      savedToFile = true;
+    } catch {}
+
+    if (!savedToDb && !savedToFile) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Sem permissão para gravar .env.local e banco indisponível. Adicione as variáveis direto no painel do Coolify.",
+        },
+        { status: 500 }
+      );
+    }
+
+    const where =
+      savedToDb && savedToFile
+        ? "no banco PostgreSQL e em .env.local"
+        : savedToDb
+        ? "no banco PostgreSQL (produção)"
+        : "em .env.local";
 
     return NextResponse.json({
       ok: true,
       savedKeys,
-      message: `${savedKeys.length} chave(s) salva(s) em .env.local! Para variáveis NEXT_PUBLIC_*, reinicie o host ou refaça o deploy para atualizar no navegador.`,
+      savedToDb,
+      savedToFile,
+      message: `${savedKeys.length} chave(s) salva(s) ${where}! Aplicadas imediatamente no servidor.`,
     });
   } catch (err) {
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : "Erro ao salvar .env.local" },
+      { ok: false, error: err instanceof Error ? err.message : "Erro ao salvar configurações" },
       { status: 500 }
     );
   }
