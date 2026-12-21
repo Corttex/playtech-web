@@ -1,5 +1,22 @@
 import https from "node:https";
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import tls from "node:tls";
+
+let cachedCaBundle: string[] | null = null;
+function getSefazCaBundle(): string[] {
+  if (cachedCaBundle) return cachedCaBundle;
+  const bundle: string[] = [...tls.rootCertificates];
+  const pemPath = path.join(process.cwd(), "src", "lib", "nfe", "icp-brasil-ca.pem");
+  try {
+    if (fs.existsSync(pemPath)) {
+      bundle.push(fs.readFileSync(pemPath, "utf8"));
+    }
+  } catch {}
+  cachedCaBundle = bundle;
+  return bundle;
+}
 
 export type SefazAmbiente = "homologacao" | "producao";
 
@@ -106,6 +123,8 @@ export async function postSefazSoap(params: {
         method: "POST",
         pfx: params.pfxBuffer,
         passphrase: params.passphrase,
+        ca: getSefazCaBundle(),
+        rejectUnauthorized: true,
         headers: {
           "Content-Type": "application/soap+xml; charset=utf-8",
           "Content-Length": Buffer.byteLength(params.xmlEnvelope, "utf8"),
@@ -144,18 +163,7 @@ export async function checkSefazStatus(params: {
   const tpAmb = params.ambiente === "producao" ? "1" : "2";
   const endpoints = getSefazEndpoints(params.uf, params.ambiente);
 
-  const envelope = `<?xml version="1.0" encoding="utf-8"?>
-<soap12:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soap12="http://www.w3.org/2003/05/soap-envelope">
-  <soap12:Body>
-    <nfeDadosMsg xmlns="http://www.portalfiscal.inf.br/nfe/wsdl/NFeStatusServico4">
-      <consStatServ xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
-        <tpAmb>${tpAmb}</tpAmb>
-        <cUF>${cUF}</cUF>
-        <xServ>STATUS</xServ>
-      </consStatServ>
-    </nfeDadosMsg>
-  </soap12:Body>
-</soap12:Envelope>`;
+  const envelope = `<?xml version="1.0" encoding="utf-8"?><soap12:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soap12="http://www.w3.org/2003/05/soap-envelope"><soap12:Body><nfeDadosMsg xmlns="http://www.portalfiscal.inf.br/nfe/wsdl/NFeStatusServico4"><consStatServ xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00"><tpAmb>${tpAmb}</tpAmb><cUF>${cUF}</cUF><xServ>STATUS</xServ></consStatServ></nfeDadosMsg></soap12:Body></soap12:Envelope>`;
 
   const res = await postSefazSoap({
     url: endpoints.statusServico,
