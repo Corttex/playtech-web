@@ -345,8 +345,15 @@ export default function LaunchChecklistPanel() {
       if (res.ok && data.ok) {
         setFeedback((prev) => ({
           ...prev,
-          [item.id]: { ok: true, text: data.message || "Salvo no .env.local!" },
+          [item.id]: { ok: true, text: data.message || "Salvo com sucesso!" },
         }));
+        setFormValues((prev) => {
+          const next = { ...prev };
+          for (const f of item.envFields || []) {
+            delete next[f.key];
+          }
+          return next;
+        });
         setChecked((prev) => {
           const next = { ...prev, [item.id]: true };
           try {
@@ -443,7 +450,7 @@ export default function LaunchChecklistPanel() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
         {visible.map((item) => {
           const envComplete = isItemEnvComplete(item);
           const isDone = Boolean(checked[item.id]) || envComplete;
@@ -537,7 +544,7 @@ export default function LaunchChecklistPanel() {
                   {item.envFields && item.envFields.length > 0 && (
                     <div className="space-y-2 pt-1">
                       <div className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
-                        <KeyRound className="w-3.5 h-3.5" /> Salvar chaves automaticamente no .env.local
+                        <KeyRound className="w-3.5 h-3.5" /> Salvar chaves automaticamente (PostgreSQL / .env)
                       </div>
                       {item.envFields.map((field) => {
                         const st = envStatus[field.key];
@@ -567,7 +574,7 @@ export default function LaunchChecklistPanel() {
                         className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black font-black text-xs transition"
                       >
                         <Save className="w-3.5 h-3.5" />
-                        {savingId === item.id ? "Salvando no .env.local..." : "Salvar Chaves no .env.local"}
+                        {savingId === item.id ? "Salvando..." : "Salvar Chaves"}
                       </button>
                     </div>
                   )}
