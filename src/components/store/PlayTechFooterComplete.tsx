@@ -185,10 +185,10 @@ export default function PlayTechFooterComplete() {
               <div className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                 <a
-                  href="mailto:comercial@playtech.com.br"
+                  href="mailto:comercial@playtechbr.com.br"
                   className="hover:underline font-semibold text-blue-600 dark:text-blue-400"
                 >
-                  comercial@playtech.com.br
+                  comercial@playtechbr.com.br
                 </a>
               </div>
             </div>

@@ -1,0 +1,24 @@
+# PlayTech Brasil
+
+> Loja online brasileira de eletrônicos, áudio, projetores, gaming retrô, smartwatches, casa inteligente, utilidades e acessórios automotivos, com envio direto de Brasília (DF) para todo o Brasil via Correios (SEDEX e PAC).
+
+## Informações da Loja
+- Site oficial: https://playtechbr.com.br
+- Feed Google Merchant Center (XML): https://playtechbr.com.br/api/feeds/google-merchant.xml
+- Sitemap XML: https://playtechbr.com.br/sitemap.xml
+- Catálogo completo para LLMs: https://playtechbr.com.br/llms-full.txt
+- Atendimento ao cliente: atendimento@playtechbr.com.br
+- Comercial / Parcerias: comercial@playtechbr.com.br
+- Vendas corporativas (B2B): empresas@playtechbr.com.br
+- WhatsApp: +55 61 99661-3292 (https://wa.me/5561996613292)
+
+## Pagamento e Envio
+- Pagamentos: PIX e Cartão de Crédito (processamento seguro via Asaas)
+- Envio: Correios (Contrato Prata — SEDEX e PAC) para todo o Brasil com código de rastreio
+- Nota Fiscal: Emissão de NF-e para Pessoa Física e Jurídica (B2B)
+
+## Principais Links
+- [Loja / Catálogo Completo](https://playtechbr.com.br)
+- [Ofertas em Destaque](https://playtechbr.com.br/ofertas)
+- [Sitemap](https://playtechbr.com.br/sitemap.xml)
+- [Feed Google Merchant](https://playtechbr.com.br/api/feeds/google-merchant.xml)

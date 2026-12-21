@@ -7,6 +7,7 @@ export default function TrackingScripts() {
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
   const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
   const googleAdsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
+  const cfBeaconToken = process.env.NEXT_PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN;
 
   return (
     <>
@@ -52,6 +53,14 @@ export default function TrackingScripts() {
           fbq('init', '${metaPixelId}');
           fbq('track', 'PageView');`}
         </Script>
+      )}
+      {/* Cloudflare Web Analytics (Core Web Vitals & Tráfego sem cookies) */}
+      {cfBeaconToken && (
+        <Script
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+          strategy="afterInteractive"
+        />
       )}
     </>
   );

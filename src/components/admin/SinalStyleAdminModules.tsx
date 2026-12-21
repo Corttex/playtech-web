@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import CloudflareAnalyticsPanel from "./CloudflareAnalyticsPanel";
 import { Globe, Megaphone, Sparkles, Search, CheckCircle2, ExternalLink } from "lucide-react";
 
 export function SeoAiPanel() {
@@ -282,6 +283,8 @@ export function IntegrationsCenterPanel() {
           </div>
         )}
       </div>
+
+      <CloudflareAnalyticsPanel />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {integrations.map((item) => (

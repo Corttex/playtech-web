@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/db/prisma";
 import { sendResendEmail } from "@/lib/email/resend";
+import { welcomeEmailTemplate } from "@/lib/email/templates";
 
 export const dynamic = "force-dynamic";
 
@@ -64,15 +65,13 @@ export async function POST(req: NextRequest) {
         },
       });
 
-      // Dispara e-mail de boas-vindas via Resend (sem bloquear resposta)
+      // Dispara e-mail de boas-vindas HTML via Resend (sem bloquear resposta)
+      const welcome = welcomeEmailTemplate({ name, email });
       sendResendEmail({
         to: email,
-        subject: "Bem-vindo à PlayTech Brasil! 🎉",
-        html: `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#0a0f1f;color:#fff;border-radius:16px">
-          <h2 style="margin:0 0 12px;color:#38bdf8">Olá, ${name}!</h2>
-          <p style="color:#cbd5e1;font-size:14px;line-height:1.6">Seu cadastro na <strong>PlayTech Brasil</strong> foi criado com sucesso. Agora você pode acompanhar pedidos, rastreios e notas fiscais direto pela sua conta.</p>
-          <p style="margin-top:20px;font-size:12px;color:#94a3b8">PlayTech Brasil • playtechbr.com.br</p>
-        </div>`,
+        fromMailbox: "noreply",
+        subject: welcome.subject,
+        html: welcome.html,
       }).catch(() => {});
 
       return NextResponse.json({ ok: true, customer });
