@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import Script from "next/script";
+import { trackWhatsAppClick } from "@/lib/analytics/trackEvent";
 
 export default function TrackingScripts() {
   const ga4Id = process.env.NEXT_PUBLIC_GA4_ID;
@@ -8,6 +10,20 @@ export default function TrackingScripts() {
   const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
   const googleAdsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
   const cfBeaconToken = process.env.NEXT_PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN;
+
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") || "";
+      if (href.includes("wa.me") || href.includes("api.whatsapp.com")) {
+        trackWhatsAppClick(href);
+      }
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   return (
     <>

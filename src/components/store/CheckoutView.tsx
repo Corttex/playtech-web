@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { trackBeginCheckout, trackPurchase } from "@/lib/analytics/trackEvent";
 import {
   CreditCard,
   QrCode,
@@ -214,6 +215,51 @@ export default function CheckoutView({ onBack }: { onBack: () => void }) {
           setPixQrCodeImg(`data:image/png;base64,${data.pixQrCodeBase64}`);
         }
       }
+
+      const trackedItems = cart.map((i) => ({
+        id: String(i.product.sku || i.id),
+        name: i.product.storefrontTitle,
+        price: i.selectedPrice,
+        quantity: i.quantity,
+      }));
+
+      // Salva o pedido no PostgreSQL vinculado ao paymentId do Asaas (dispara e-mail de confirmação + libera webhook automático)
+      fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          externalOrderId: data.paymentId || undefined,
+          customerName: customer.name,
+          customerEmail: customer.email,
+          customerPhone: customer.phone,
+          customerCpfCnpj: customer.cpf,
+          shippingAddress: showAddressFields
+            ? {
+                cep: customer.cep,
+                street: customer.street,
+                number: customer.number,
+                state: customer.state,
+              }
+            : {},
+          subtotalAmount: totalAmount,
+          shippingAmount: 0,
+          totalAmount,
+          paymentGateway: "ASAAS",
+          paymentMethod,
+          paymentStatus: "PENDING",
+          pixCopyPaste: data.pixPayload || null,
+          items: trackedItems.map((i) => ({ title: i.name, qty: i.quantity || 1, price: i.price })),
+        }),
+      }).catch(() => {});
+
+      trackBeginCheckout(trackedItems, totalAmount);
+      trackPurchase({
+        transactionId: String(data.paymentId || Date.now()),
+        value: totalAmount,
+        items: trackedItems,
+        email: customer.email,
+        phone: customer.phone,
+      });
 
       // Conclui pedido
       setOrderCompleted(true);

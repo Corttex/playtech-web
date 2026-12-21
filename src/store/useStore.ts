@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { trackAddToCart } from "@/lib/analytics/trackEvent";
 import { Product, OrderBumpItem, CartItem, WordPressPluginEquivalent } from "../types";
 import { PLAYTECH_PRODUCTS, ORDER_BUMP_PRODUCTS, WORDPRESS_PLUGINS_MAP } from "../data/mock-data";
 import importedProducts from "../data/imported-products.json";
@@ -246,6 +247,14 @@ export const useStore = create<StoreState>((set, get) => ({
         productPrice: price,
         imageUrl: (item as any).imageUrl || "",
       };
+
+      trackAddToCart({
+        id: String((item as any).sku || item.id),
+        name: toastData.productTitle,
+        price: Number(price || 0),
+        quantity: 1,
+        category: (item as any).category,
+      });
 
       if (existing) {
         return {
