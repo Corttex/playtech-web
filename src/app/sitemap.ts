@@ -9,6 +9,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: now, changeFrequency: "daily", priority: 1.0 },
     { url: `${baseUrl}/ofertas`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/politica-de-devolucao`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${baseUrl}/privacidade`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
+    { url: `${baseUrl}/termos`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
     { url: `${baseUrl}/llms.txt`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
     { url: `${baseUrl}/api/feeds/google-merchant.xml`, lastModified: now, changeFrequency: "daily", priority: 0.6 },
   ];
