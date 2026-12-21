@@ -25,6 +25,7 @@ import ReturnsWarrantyModal from "./ReturnsWarrantyModal";
 import ShippingRulesModal from "./ShippingRulesModal";
 import PrivacyPolicyModal from "./PrivacyPolicyModal";
 import FaqsModal from "./FaqsModal";
+import ScrollReveal from "../animations/ScrollReveal";
 
 export default function PlayTechFooterComplete() {
   const { setSelectedCategory, setSelectedProductForDetail, setActiveView } = useStore();
@@ -97,7 +98,7 @@ export default function PlayTechFooterComplete() {
       <footer className="mt-16 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
 
         {/* ── 1. FAIXA AZUL DE GARANTIAS ── */}
-        <div className="bg-blue-700 dark:bg-blue-800 text-white">
+        <ScrollReveal variant="fade-in" className="bg-blue-700 dark:bg-blue-800 text-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               { icon: Truck, title: "Frete Grátis", desc: "Compras acima de R$ 250,00 para todo o Brasil via Correios." },
@@ -116,10 +117,10 @@ export default function PlayTechFooterComplete() {
               </div>
             ))}
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* ── 2. DIRETÓRIO DE CATEGORIAS ── */}
-        <div className="border-b border-gray-200 dark:border-gray-700">
+        <ScrollReveal variant="fade-up" className="border-b border-gray-200 dark:border-gray-700">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
@@ -144,10 +145,10 @@ export default function PlayTechFooterComplete() {
               ))}
             </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* ── 3. QUATRO COLUNAS INSTITUCIONAIS ── */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <ScrollReveal variant="fade-up" delay={0.05} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
 
           {/* Sobre */}
           <div className="space-y-3">
@@ -350,10 +351,10 @@ export default function PlayTechFooterComplete() {
               </li>
             </ul>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* ── 4. BARRA INFERIOR LEGAL & BANDEIRAS DE PAGAMENTO SEGURO ── */}
-        <div className="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 pb-24 sm:pb-24">
+        <ScrollReveal variant="fade-in" className="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 pb-24 sm:pb-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
             
             {/* Bloco Pagamento Seguro + Bandeiras + PIX + Selos de Confiança */}
@@ -447,7 +448,7 @@ export default function PlayTechFooterComplete() {
               <p>Quadra QE 38 Conjunto G, Lote 19 · Guará II · Brasília - DF · CEP 71.070-072</p>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </footer>
 
       {/* ── BOTÃO WHATSAPP FLUTUANTE ── */}

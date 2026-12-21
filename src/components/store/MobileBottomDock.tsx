@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion } from "framer-motion";
 import { Home, Grid, ShoppingBag, User, Flame, Search } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import CustomerAccountModal from "./CustomerAccountModal";
@@ -37,7 +38,10 @@ export default function MobileBottomDock() {
   return (
     <>
       {/* ── BARRA DOCK FLUTUANTE INFERIOR MOBILE (md:hidden) ── */}
-      <nav
+      <motion.nav
+        initial={{ y: 90, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 140, damping: 20, delay: 0.25 }}
         aria-label="Navegação mobile rápida"
         className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/92 dark:bg-gray-900/92 backdrop-blur-lg border-t border-gray-200/80 dark:border-gray-800 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] px-2 py-1.5 safe-area-pb"
       >
@@ -111,7 +115,7 @@ export default function MobileBottomDock() {
             <span className="text-[10px] mt-0.5 tracking-tight">Conta</span>
           </button>
         </div>
-      </nav>
+      </motion.nav>
 
       {/* Modal de Conta Aberto Diretamente via Dock Mobile */}
       <CustomerAccountModal

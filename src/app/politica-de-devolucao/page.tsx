@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function PoliticaDeDevolucaoPage() {
   return (
     <main className="min-h-screen bg-white text-gray-900 py-14 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto space-y-6">
+      <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-3 duration-500">
         <div className="border-b border-gray-200 pb-4">
           <Link href="/" className="text-sm font-semibold text-blue-600 hover:underline">
             ← Voltar para a PlayTech Brasil

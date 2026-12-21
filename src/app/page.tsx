@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { Flame, ExternalLink, Sun, Moon } from "lucide-react";
 import { useStore } from "@/store/useStore";
@@ -11,6 +11,7 @@ import SlideOverCartGamified from "@/components/store/SlideOverCartGamified";
 import CartToastNotification from "@/components/store/CartToastNotification";
 import FloatingComparePill from "@/components/store/FloatingComparePill";
 import MobileBottomDock from "@/components/store/MobileBottomDock";
+import PlayTechSplashScreen from "@/components/store/PlayTechSplashScreen";
 
 const LandingPageView = dynamic(() => import("@/components/store/LandingPageView"), { ssr: false });
 const CheckoutView = dynamic(() => import("@/components/store/CheckoutView"), { ssr: false });
@@ -35,6 +36,9 @@ export default function HomePage() {
   } = useStore();
 
   const [isCheckout, setIsCheckout] = useState(false);
+  // Loader de entrada: só aparece no desktop (>=1024px), no máximo 1,5s (1,2s + 0,3s de fade)
+  const [showSplash, setShowSplash] = useState(true);
+  const handleSplashFinish = useCallback(() => setShowSplash(false), []);
 
   useEffect(() => {
     const match = document.cookie.match(/playtech_theme=(dark|light)/);
@@ -52,6 +56,9 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen text-gray-900 dark:text-gray-100 font-sans transition-colors duration-500">
+      {/* ── LOADER DE ENTRADA (DESKTOP, MÁX. 1,5s — vitrine renderiza por baixo, sem bloquear) ── */}
+      {showSplash && <PlayTechSplashScreen durationMs={1200} onFinish={handleSplashFinish} />}
+
       {/* ── MICRO-LOADING RÁPIDO AO CLICAR EM PRODUTOS (280ms) ── */}
       {isProductLoading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/70 dark:bg-gray-950/70 backdrop-blur-xs animate-in fade-in duration-150">

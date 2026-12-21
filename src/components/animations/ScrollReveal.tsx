@@ -30,7 +30,7 @@ export default function ScrollReveal({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: "some", margin: "0px 0px -8% 0px" }}
       variants={VARIANTS[variant]}
       transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}

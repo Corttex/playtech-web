@@ -1,8 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LOGO_PLAYTECH_DARK, LOGO_PLAYTECH_LIGHT } from "@/lib/logosBase64";
+
+/**
+ * Loader de entrada exclusivo para desktop (>= 1024px).
+ * Tempo total GARANTIDO <= 1,5s: durationMs (padrão 1,2s visível) + 0,3s de fade-out.
+ * No mobile fica oculto (display:none) para não prejudicar o LCP.
+ */
+export const SPLASH_EXIT_SECONDS = 0.3;
 
 interface PlayTechSplashScreenProps {
   durationMs?: number;
@@ -10,11 +17,16 @@ interface PlayTechSplashScreenProps {
 }
 
 export default function PlayTechSplashScreen({
-  durationMs = 1800,
+  durationMs = 1200,
   onFinish,
 }: PlayTechSplashScreenProps) {
   const [isVisible, setIsVisible] = useState(true);
   const [progress, setProgress] = useState(0);
+  const onFinishRef = useRef(onFinish);
+
+  useEffect(() => {
+    onFinishRef.current = onFinish;
+  }, [onFinish]);
 
   useEffect(() => {
     // Incremento suave da barra de carregamento até 100%
@@ -31,25 +43,24 @@ export default function PlayTechSplashScreen({
       });
     }, intervalTime);
 
-    // Fade-out do overlay
+    // Fade-out do overlay (onFinish só dispara DEPOIS do fade para a animação de saída acontecer)
     const hideTimeout = setTimeout(() => {
       setIsVisible(false);
-      if (onFinish) onFinish();
     }, durationMs);
 
     return () => {
       clearInterval(timer);
       clearTimeout(hideTimeout);
     };
-  }, [durationMs, onFinish]);
+  }, [durationMs]);
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={() => onFinishRef.current?.()}>
       {isVisible && (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } }}
-          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white dark:bg-gray-950 overflow-hidden select-none"
+          exit={{ opacity: 0, transition: { duration: SPLASH_EXIT_SECONDS, ease: [0.22, 1, 0.36, 1] } }}
+          className="fixed inset-0 z-[9999] hidden lg:flex flex-col items-center justify-center bg-white dark:bg-gray-950 overflow-hidden select-none"
         >
           {/* Efeito sutil de gradiente vivo de fundo */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-blue-50/50 via-white to-gray-50 dark:from-blue-950/40 dark:via-gray-950 dark:to-black opacity-80" />
@@ -58,7 +69,7 @@ export default function PlayTechSplashScreen({
           <motion.div
             initial={{ scale: 0.88, opacity: 0, y: 12 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-10 flex flex-col items-center max-w-xs w-full px-6 text-center space-y-6"
           >
             {/* Logo PlayTech Centralizada (Embutida em Base64 - Render 100% Instantâneo sem delay de rede) */}
@@ -95,7 +106,7 @@ export default function PlayTechSplashScreen({
               <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 0.3, duration: 0.6 }}
+                transition={{ delay: 0.15, duration: 0.4 }}
                 className="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400"
               >
                 Carregando a Loja...

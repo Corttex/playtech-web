@@ -50,6 +50,7 @@ import PromoMiniBanner from "./PromoMiniBanner";
 import CustomerReviewsShowcase from "./CustomerReviewsShowcase";
 import StickyAddToCartBar from "./StickyAddToCartBar";
 import GamerArcadeBackground from "./GamerArcadeBackground";
+import ScrollReveal from "../animations/ScrollReveal";
 
 export default function StorefrontView() {
   const {
@@ -444,9 +445,11 @@ export default function StorefrontView() {
                   title: "Originais Testados",
                   desc: "Controle de qualidade antes do envio",
                 },
-              ].map((item) => (
-                <div
+              ].map((item, idx) => (
+                <ScrollReveal
                   key={item.title}
+                  variant="fade-up"
+                  delay={idx * 0.08}
                   className="flex items-center gap-3.5 px-5 py-4 hover:bg-slate-50/80 dark:hover:bg-white/[0.03] transition-colors"
                 >
                   <div className="shrink-0">{item.icon}</div>
@@ -463,7 +466,7 @@ export default function StorefrontView() {
                       {item.desc}
                     </p>
                   </div>
-                </div>
+                </ScrollReveal>
               ))}
             </div>
           </div>
@@ -616,7 +619,7 @@ export default function StorefrontView() {
         {/* ========================================================
             4. TOOLBAR DE CONTROLES
         ======================================================== */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-gray-800 p-3 sm:p-4 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm text-xs">
+        <ScrollReveal variant="fade-up" className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-gray-800 p-3 sm:p-4 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm text-xs">
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Botão Filtrar */}
@@ -686,7 +689,7 @@ export default function StorefrontView() {
             <span>Ver Catálogo Completo (330+ Itens)</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </button>
-        </div>
+        </ScrollReveal>
 
         {/* Gaveta de Filtro */}
         {showFilterDrawer && (
@@ -801,7 +804,7 @@ export default function StorefrontView() {
 
         {/* Banner CTA para Explorar o Catálogo Completo quando estiver na Home (TODOS) */}
         {selectedCategory === "TODOS" && filteredProducts.length > 8 && (
-          <div className="pt-8 pb-4 flex flex-col items-center justify-center">
+          <ScrollReveal variant="scale-in" className="pt-8 pb-4 flex flex-col items-center justify-center">
             <div className="w-full max-w-4xl rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 p-6 sm:p-8 text-white shadow-xl shadow-blue-500/20 text-center space-y-4 relative overflow-hidden">
               <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none" />
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider backdrop-blur-xs">
@@ -827,7 +830,7 @@ export default function StorefrontView() {
                 </button>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         )}
 
         {/* Botão de Destaque para abrir a página completa do departamento */}
@@ -866,12 +869,20 @@ export default function StorefrontView() {
       {/* ========================================================
           6. SHOWCASES TEMÁTICOS DE DEPARTAMENTOS (CONFORME OS PRINTS)
       ======================================================== */}
-      {selectedCategory === "TODOS" && <ThematicCategoryShowcases />}
+      {selectedCategory === "TODOS" && (
+        <ScrollReveal variant="fade-up">
+          <ThematicCategoryShowcases />
+        </ScrollReveal>
+      )}
 
       {/* ========================================================
           7. DEPOIMENTOS REAIS DE CLIENTES (SOCIAL PROOF - IDEIA 9)
       ======================================================== */}
-      {selectedCategory === "TODOS" && <CustomerReviewsShowcase />}
+      {selectedCategory === "TODOS" && (
+        <ScrollReveal variant="fade-up">
+          <CustomerReviewsShowcase />
+        </ScrollReveal>
+      )}
 
       {/* ========================================================
           8. BARRA FLUTUANTE DE COMPRA RÁPIDA (IDEIA 1)

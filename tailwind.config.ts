@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 const config: Config = {
   darkMode: "class",
@@ -21,6 +22,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  // tailwindcss-animate ativa as classes animate-in / fade-in / slide-in-from-* / zoom-in-* já usadas no projeto
+  plugins: [tailwindcssAnimate],
 };
 export default config;

@@ -4,6 +4,7 @@ import "./globals.css";
 import StructuredData from "@/components/seo/StructuredData";
 import TrackingScripts from "@/components/seo/TrackingScripts";
 import SmoothScrollProvider from "@/components/animations/SmoothScrollProvider";
+import MotionProvider from "@/components/animations/MotionProvider";
 
 export const metadata: Metadata = {
   title: "PlayTech Brasil | Tecnologia & Inovação — Loja Oficial",
@@ -34,7 +35,7 @@ export default async function RootLayout({
         <StructuredData />
         <TrackingScripts />
         <SmoothScrollProvider />
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );
