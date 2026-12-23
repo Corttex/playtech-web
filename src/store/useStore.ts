@@ -140,7 +140,9 @@ interface StoreState {
   setSearchQuery: (query: string) => void;
   setSelectedCategory: (cat: string) => void;
   addWordPressPlugin: (plugin: WordPressPluginEquivalent) => void;
+  addProduct: (product: Product) => void;
   updateProduct: (id: string, updated: Partial<Product>) => void;
+  deleteProduct: (id: string) => void;
   addToCompare: (product: Product) => void;
   removeFromCompare: (productId: string) => void;
   clearCompare: () => void;
@@ -190,14 +192,7 @@ export const useStore = create<StoreState>((set, get) => ({
   theme: "light",
   products: ALL_CATALOG_PRODUCTS,
   orderBumps: ORDER_BUMP_PRODUCTS,
-  cart: [
-    {
-      id: "prod-2",
-      product: PLAYTECH_PRODUCTS[1], // Game Stick X3 Pro
-      quantity: 1,
-      selectedPrice: 249.99,
-    },
-  ],
+  cart: [],
   isCartOpen: false,
   blackFridayMode: true,
   activeView: "STORE",
@@ -329,9 +324,54 @@ export const useStore = create<StoreState>((set, get) => ({
     })),
 
   updateProduct: (id, updated) =>
-    set((state) => ({
-      products: state.products.map((p) => (p.id === id ? { ...p, ...updated } : p)),
-    })),
+    set((state) => {
+      const nextProducts = state.products.map((p) =>
+        p.id === id ? { ...p, ...updated } : p
+      );
+      if (typeof window !== "undefined") {
+        try {
+          const customRaw = localStorage.getItem("playtech_product_overrides");
+          const overrides = customRaw ? JSON.parse(customRaw) : {};
+          overrides[id] = { ...(overrides[id] || {}), ...updated };
+          localStorage.setItem("playtech_product_overrides", JSON.stringify(overrides));
+        } catch {}
+      }
+      return { products: nextProducts };
+    }),
+
+  addProduct: (product) =>
+    set((state) => {
+      const nextProducts = [product, ...state.products];
+      if (typeof window !== "undefined") {
+        try {
+          const raw = localStorage.getItem("playtech_custom_products");
+          const list: Product[] = raw ? JSON.parse(raw) : [];
+          localStorage.setItem(
+            "playtech_custom_products",
+            JSON.stringify([product, ...list.filter((p) => p.id !== product.id)])
+          );
+        } catch {}
+      }
+      return { products: nextProducts };
+    }),
+
+  deleteProduct: (id) =>
+    set((state) => {
+      const nextProducts = state.products.filter((p) => p.id !== id);
+      if (typeof window !== "undefined") {
+        try {
+          const raw = localStorage.getItem("playtech_custom_products");
+          if (raw) {
+            const list: Product[] = JSON.parse(raw);
+            localStorage.setItem(
+              "playtech_custom_products",
+              JSON.stringify(list.filter((p) => p.id !== id))
+            );
+          }
+        } catch {}
+      }
+      return { products: nextProducts };
+    }),
 
   addToCompare: (product) =>
     set((state) => {

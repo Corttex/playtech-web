@@ -30,6 +30,12 @@ export interface Product {
   reviewsCount?: number;
   rating?: number;
   colors?: { name: string; hex: string }[];
+  brand?: string;
+  tags?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string[];
+  isPublished?: boolean;
 }
 
 export interface OrderBumpItem {

@@ -1,10 +1,25 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { Space_Grotesk, Inter } from "next/font/google";
 import "./globals.css";
 import StructuredData from "@/components/seo/StructuredData";
 import TrackingScripts from "@/components/seo/TrackingScripts";
 import SmoothScrollProvider from "@/components/animations/SmoothScrollProvider";
 import MotionProvider from "@/components/animations/MotionProvider";
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "PlayTech Brasil | Tecnologia & Inovação — Loja Oficial",
@@ -30,7 +45,7 @@ export default async function RootLayout({
   const isDark = savedTheme === "dark";
 
   return (
-    <html lang="pt-BR" className={isDark ? "dark" : "light"} style={{ colorScheme: savedTheme }}>
+    <html lang="pt-BR" className={`${isDark ? "dark" : "light"} ${spaceGrotesk.variable} ${inter.variable}`} style={{ colorScheme: savedTheme }}>
       <body className="min-h-screen bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 antialiased selection:bg-blue-600 selection:text-white">
         <StructuredData />
         <TrackingScripts />
