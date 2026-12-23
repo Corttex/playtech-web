@@ -22,13 +22,69 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "PlayTech Brasil | Tecnologia & Inovação — Loja Oficial",
-  description: "Mini Projetor HY320 4K, Game Stick X3 Pro, Linha de Áudio Sabala e Acessórios. Envio Imediato com Nota Fiscal e Frete Grátis acima de R$ 250.",
-  keywords: ["Projetor HY320", "Game Stick X3 Pro", "Sabala Áudio", "PlayTech Brasil", "Eletrônicos"],
+  metadataBase: new URL("https://playtechbr.com.br"),
+  title: {
+    default: "PlayTech Brasil | Tecnologia & Inovação — Loja Oficial",
+    template: "%s | PlayTech Brasil",
+  },
+  description:
+    "Loja oficial PlayTech Brasil: Mini Projetor HY320 4K, Game Stick X3 Pro, Áudio Premium Sabala, Smartwatches e Eletrônicos com Nota Fiscal, garantia e envio imediato para todo o Brasil.",
+  keywords: [
+    "PlayTech Brasil",
+    "PlayTech Store",
+    "Projetor HY320 4K",
+    "Game Stick X3 Pro",
+    "Caixa de Som Sabala",
+    "Smartwatches",
+    "Eletrônicos com Nota Fiscal",
+    "Loja de Tecnologia",
+  ],
+  authors: [{ name: "PlayTech Brasil", url: "https://playtechbr.com.br" }],
+  creator: "PlayTech Brasil",
+  publisher: "PlayTech Brasil",
+  alternates: {
+    canonical: "https://playtechbr.com.br",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: "https://playtechbr.com.br",
+    siteName: "PlayTech Brasil",
+    title: "PlayTech Brasil | Tecnologia & Inovação — Loja Oficial",
+    description:
+      "Projetores 4K, Áudio Premium, Game Sticks e Eletrônicos com Nota Fiscal, garantia e envio imediato. Desconto exclusivo no PIX!",
+    images: [
+      {
+        url: "https://playtechbr.com.br/og-playtech.png",
+        secureUrl: "https://playtechbr.com.br/og-playtech.png",
+        width: 1200,
+        height: 630,
+        alt: "PlayTech Brasil — Tecnologia & Inovação — Loja Oficial",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PlayTech Brasil | Tecnologia & Inovação — Loja Oficial",
+    description:
+      "Projetores 4K, Áudio Premium, Game Sticks e Eletrônicos com Nota Fiscal, garantia e envio imediato.",
+    images: ["https://playtechbr.com.br/og-playtech.png"],
+  },
   icons: {
     icon: [
       { url: "/favicon.png", type: "image/png" },
-      { url: "/favicon.ico" }
+      { url: "/favicon.ico" },
     ],
     shortcut: "/favicon.png",
     apple: "/favicon.png",
